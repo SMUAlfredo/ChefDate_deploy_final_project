@@ -2,6 +2,12 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-11-26 · US-05 and US-07 booking review and price preview
+
+- Added `frontend/src/bookings/BookingReview.jsx` and `bookingReview.css`. Updated `BookingForm.jsx` to validate required fields before review, keep the draft mounted for editing, and leave booking submission available from both screens. The review lists contact and event details, cuisine, chef, and add-on quantities.
+- Updated `BookingAddOns.jsx` to share the catalog display names and `bookingApi.js` to request fresh quotes through the existing CSRF flow. The quote covers one unit per selected add-on slug. Draft add-on selections are for preview only.
+- Passed `npm ci --offline` and `npm run build` in an isolated frontend copy. In Chrome at 375 pixels with Django and in-memory SQLite, verified required fields, the CAD 339.25 quote for `demo-neha-sen` with both add-ons, full draft retention, refresh to CAD 281.75 after removing Cleaning, and the failed-quote and no-chef paths. The booking count stayed at zero throughout review and increased only after explicit submission. Simulated payment, checkout, and price persistence remain pending.
+
 ## 2026-11-26 · US-07 read-only booking quote endpoint
 
 - Registered `POST /api/bookings/quote/` in `backend/bookings/urls.py`. Added `quote_forms.py` and `quote_views.py` to validate the selections, resolve the chef, and return the server-calculated CAD breakdown as two-decimal strings. The existing CSRF middleware applies to the quote route.

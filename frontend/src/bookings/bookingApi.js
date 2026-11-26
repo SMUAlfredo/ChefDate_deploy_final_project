@@ -1,14 +1,28 @@
-export async function createBooking(payload) {
-  const csrf = await fetch('/api/bookings/csrf/', { credentials: 'same-origin' });
+async function postBookingJson(path, payload, signal) {
+  const csrf = await fetch('/api/bookings/csrf/', { credentials: 'same-origin', signal });
   if (!csrf.ok) throw new Error('Could not prepare request');
 
   const { csrfToken } = await csrf.json();
-  const response = await fetch('/api/bookings/', {
+  return fetch(path, {
     method: 'POST',
     credentials: 'same-origin',
     headers: { 'Content-Type': 'application/json', 'X-CSRFToken': csrfToken },
     body: JSON.stringify(payload),
+    signal,
   });
+}
+
+export async function quoteBooking(chefSlug, addOnSlugs, signal) {
+  const response = await postBookingJson('/api/bookings/quote/', {
+    preferred_chef_slug: chefSlug,
+    add_on_slugs: addOnSlugs,
+  }, signal);
+  if (!response.ok) throw new Error('Could not load quote');
+  return response.json();
+}
+
+export async function createBooking(payload) {
+  const response = await postBookingJson('/api/bookings/', payload);
 
   if (response.status === 400) {
     const { errors } = await response.json();

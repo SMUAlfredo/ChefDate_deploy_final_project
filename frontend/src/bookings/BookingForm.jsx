@@ -1,18 +1,27 @@
-import React, { useState } from 'react';
-import { BookingAddOns, useBookingAddOnDraft } from './BookingAddOns.jsx';
+import React, { useEffect, useRef, useState } from 'react';
+import { BookingAddOns, useBookingAddOnCatalog, useBookingAddOnDraft } from './BookingAddOns.jsx';
 import { BookingFields } from './BookingFields.jsx';
+import { BookingReview } from './BookingReview.jsx';
 import { createBooking } from './bookingApi.js';
 
 export function BookingForm({ hidden, preferredCuisine, preferredChef, onBrowseCuisines, onClearCuisine }) {
   const [submitting, setSubmitting] = useState(false);
   const [feedback, setFeedback] = useState(null);
   const [needsCuisine, setNeedsCuisine] = useState(false);
+  const [review, setReview] = useState(null);
+  const formRef = useRef(null);
+  const reviewButtonRef = useRef(null);
+  const addOnCatalog = useBookingAddOnCatalog();
   const addOnDraft = useBookingAddOnDraft();
   const fields = feedback?.fields;
   const chefErrors = feedback?.chefSlug === preferredChef?.slug ? fields?.preferred_chef_slug : undefined;
   const hasFieldErrors = chefErrors?.length || Object.keys(fields ?? {}).some((name) => name !== 'preferred_chef_slug');
 
-  async function handleSubmit(event) {
+  useEffect(() => {
+    if (hidden) setReview(null);
+  }, [hidden]);
+
+  function handleSubmit(event) {
     event.preventDefault();
     if (submitting) return;
 
@@ -34,6 +43,34 @@ export function BookingForm({ hidden, preferredCuisine, preferredChef, onBrowseC
     payload.event_at = eventDate.toISOString();
     payload.guest_count = Number(payload.guest_count);
 
+    if (event.nativeEvent.submitter === reviewButtonRef.current) {
+      const missingFields = Array.from(form.elements)
+        .filter((field) => field.required && !field.value.trim())
+        .map((field) => [field.name, ['required']]);
+      if (missingFields.length) {
+        setFeedback({ type: 'error', fields: Object.fromEntries(missingFields) });
+        form.elements.namedItem(missingFields[0][0]).focus();
+        return;
+      }
+
+      const addOns = (addOnCatalog.addOns ?? [])
+        .filter(({ slug }) => addOnDraft.quantities[slug] > 0)
+        .map(({ slug, name }) => ({ slug, name, quantity: addOnDraft.quantities[slug] }));
+      setReview({ payload, addOns, chefName: preferredChef?.name });
+      return;
+    }
+
+    sendBooking(form, payload);
+  }
+
+  function editBooking() {
+    setReview(null);
+    requestAnimationFrame(() => reviewButtonRef.current?.focus());
+  }
+
+  async function sendBooking(form, payload) {
+    if (submitting) return;
+    setReview(null);
     setSubmitting(true);
     setFeedback(null);
 
@@ -58,12 +95,18 @@ export function BookingForm({ hidden, preferredCuisine, preferredChef, onBrowseC
 
   return (
     <main id="booking" className="page" hidden={hidden}>
-      <header className="page-heading">
+      <header className="page-heading" hidden={Boolean(review)}>
         <h1>Request a booking</h1>
         <p>Tell us about your event and how we can reach you.</p>
       </header>
 
-      <form className="booking" onSubmit={handleSubmit} onChange={addOnDraft.handleGuestCountChange}>
+      <form
+        ref={formRef}
+        className="booking"
+        hidden={Boolean(review)}
+        onSubmit={handleSubmit}
+        onChange={addOnDraft.handleGuestCountChange}
+      >
         {feedback?.type === 'success' && (
           <div className="feedback feedback--success" role="status">
             <strong>Booking request received.</strong>
@@ -89,15 +132,28 @@ export function BookingForm({ hidden, preferredCuisine, preferredChef, onBrowseC
         />
 
         <BookingAddOns
+          catalog={addOnCatalog}
           maxQuantity={addOnDraft.maxQuantity}
           quantities={addOnDraft.quantities}
           onQuantityChange={addOnDraft.setQuantity}
         />
 
-        <button type="submit" disabled={submitting}>
-          {submitting ? 'Sending request…' : 'Request booking'}
-        </button>
+        <div className="booking-actions">
+          <button type="submit" disabled={submitting}>
+            {submitting ? 'Sending request…' : 'Request booking'}
+          </button>
+          <button ref={reviewButtonRef} type="submit" className="booking-action-secondary" disabled={submitting}>
+            Review booking
+          </button>
+        </div>
       </form>
+      {review && !hidden && (
+        <BookingReview
+          draft={review}
+          onEdit={editBooking}
+          onRequest={() => sendBooking(formRef.current, review.payload)}
+        />
+      )}
     </main>
   );
 }

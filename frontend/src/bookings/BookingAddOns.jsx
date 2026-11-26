@@ -35,7 +35,7 @@ export function useBookingAddOnDraft() {
   return { ...draft, handleGuestCountChange, setQuantity, reset: () => setDraft(emptyDraft) };
 }
 
-export function BookingAddOns({ maxQuantity, quantities, onQuantityChange }) {
+export function useBookingAddOnCatalog() {
   const [addOns, setAddOns] = useState(null);
   const [unavailable, setUnavailable] = useState(false);
 
@@ -55,6 +55,12 @@ export function BookingAddOns({ maxQuantity, quantities, onQuantityChange }) {
     loadAddOns();
     return () => controller.abort();
   }, []);
+
+  return { addOns, unavailable };
+}
+
+export function BookingAddOns({ catalog, maxQuantity, quantities, onQuantityChange }) {
+  const { addOns, unavailable } = catalog;
 
   return (
     <fieldset>
