@@ -44,4 +44,14 @@ class Booking(models.Model):
 
     def __str__(self):
         return f'Booking #{self.pk}' if self.pk else 'New booking'
+
+
+class BookingPriceSnapshot(models.Model):
+    booking = models.OneToOneField(Booking, on_delete=models.CASCADE, related_name='price_snapshot')
+    chef_price_cad = models.DecimalField(max_digits=10, decimal_places=2)
+    add_on_charges = models.JSONField(default=list)
+    subtotal_cad = models.DecimalField(max_digits=11, decimal_places=2)
+    platform_fee_cad = models.DecimalField(max_digits=11, decimal_places=2)
+    total_cad = models.DecimalField(max_digits=11, decimal_places=2)
+
 # VA

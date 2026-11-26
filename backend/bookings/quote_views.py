@@ -4,7 +4,7 @@ from django.views.decorators.http import require_POST
 from catalog.models import Chef
 
 from .json_request import read_json_object
-from .pricing import calculate_booking_price
+from .pricing import calculate_booking_price, serialize_add_on_charges
 from .quote_forms import QuoteForm
 
 
@@ -32,10 +32,7 @@ def quote_booking(request):
     return JsonResponse({
         'currency': 'CAD',
         'chef_price_cad': format(price.chef_price_cad, '.2f'),
-        'add_on_charges': [
-            {'slug': slug, 'price_cad': format(amount, '.2f')}
-            for slug, amount in price.add_on_charges_cad
-        ],
+        'add_on_charges': serialize_add_on_charges(price),
         'subtotal_cad': format(price.subtotal_cad, '.2f'),
         'platform_fee_cad': format(price.platform_fee_cad, '.2f'),
         'total_cad': format(price.total_cad, '.2f'),

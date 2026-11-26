@@ -2,6 +2,12 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-11-26 · US-07 save booking price snapshots
+
+- Updated `backend/bookings/views.py` to accept optional `add_on_slugs` and require a valid chef when the selection is nonempty. `add_on_validation.py`, `quote_forms.py`, `quote_views.py`, and `pricing.py` share the quote and booking validation and charge formatting. Django recalculates prices from the catalog and retains the Pending status and `201` booking ID response.
+- Added `BookingPriceSnapshot` in `models.py`, migration `0003_booking_price_snapshot.py`, and `booking_persistence.py` to save the selected slugs, charges, and CAD totals in the same transaction as the booking. Requests without a chef still create unpriced bookings.
+- Added `test_booking_pricing.py`. All 39 Django tests passed on in-memory SQLite with `config.settings_test`. They verified the CAD 339.25 snapshot, unchanged prices after catalog edits, field errors for invalid selections, rollback on a snapshot write failure, and the original no-chef flow. `makemigrations --check --dry-run` found no changes. A separate SQLite check verified that applying, reversing, and reapplying the migration preserved an existing booking. React submission wiring remains pending.
+
 ## 2026-11-26 · US-05 and US-07 booking review and price preview
 
 - Added `frontend/src/bookings/BookingReview.jsx` and `bookingReview.css`. Updated `BookingForm.jsx` to validate required fields before review, keep the draft mounted for editing, and leave booking submission available from both screens. The review lists contact and event details, cuisine, chef, and add-on quantities.

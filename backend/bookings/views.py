@@ -1,10 +1,14 @@
+from django.core.exceptions import ValidationError
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
 
+from .add_on_validation import read_add_on_slugs
+from .booking_persistence import save_booking
 from .forms import BookingForm
 from .json_request import read_json_object
+from .pricing import calculate_booking_price
 
 
 @require_GET
@@ -19,6 +23,11 @@ def create_booking(request):
     if isinstance(data, JsonResponse):
         return data
 
+    try:
+        add_on_slugs = read_add_on_slugs(data)
+    except ValidationError as error:
+        return JsonResponse({'errors': {'add_on_slugs': [error.code]}}, status=400)
+
     form = BookingForm(data)
     errors = form.json_field_errors()
     if errors:
@@ -27,6 +36,15 @@ def create_booking(request):
     if not form.is_valid():
         return JsonResponse({'errors': form.error_codes()}, status=400)
 
-    booking = form.save()
+    chef = form.instance.preferred_chef
+    if add_on_slugs and chef is None:
+        return JsonResponse({'errors': {'preferred_chef_slug': ['required']}}, status=400)
+
+    try:
+        price = calculate_booking_price(chef, add_on_slugs) if chef is not None else None
+    except ValueError:
+        return JsonResponse({'errors': {'add_on_slugs': ['invalid_selection']}}, status=400)
+
+    booking = save_booking(form, price)
     return JsonResponse({'id': booking.pk}, status=201)
 # VA

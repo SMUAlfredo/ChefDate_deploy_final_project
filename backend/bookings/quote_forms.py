@@ -1,5 +1,7 @@
 from django import forms
 
+from .add_on_validation import read_add_on_slugs
+
 
 class QuoteForm(forms.Form):
     preferred_chef_slug = forms.SlugField(max_length=50)
@@ -11,7 +13,4 @@ class QuoteForm(forms.Form):
         return self.cleaned_data['preferred_chef_slug']
 
     def clean_add_on_slugs(self):
-        slugs = self.data.get('add_on_slugs', [])
-        if not isinstance(slugs, list) or any(not isinstance(slug, str) for slug in slugs):
-            raise forms.ValidationError('Enter an array of add-on slugs.', code='invalid_type')
-        return slugs
+        return read_add_on_slugs(self.data)

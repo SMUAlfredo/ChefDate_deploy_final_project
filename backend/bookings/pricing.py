@@ -33,3 +33,10 @@ def calculate_booking_price(chef: Chef, add_on_slugs: Iterable[str]) -> BookingP
     subtotal = sum(add_on_charges.values(), chef_price)
     fee = (subtotal * PLATFORM_FEE_RATE).quantize(CENT, rounding=ROUND_HALF_UP)
     return BookingPrice(chef_price, tuple(add_on_charges.items()), subtotal, fee, subtotal + fee)
+
+
+def serialize_add_on_charges(price: BookingPrice) -> list[dict[str, str]]:
+    return [
+        {'slug': slug, 'price_cad': format(amount, '.2f')}
+        for slug, amount in price.add_on_charges_cad
+    ]
