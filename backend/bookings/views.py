@@ -8,6 +8,7 @@ from .add_on_validation import read_add_on_slugs
 from .booking_persistence import save_booking
 from .forms import BookingForm
 from .json_request import read_json_object
+from .payment_validation import read_simulate_payment
 from .pricing import GuestCountPricingError, calculate_booking_price
 
 
@@ -29,6 +30,11 @@ def create_booking(request):
         return JsonResponse({'errors': {'add_on_slugs': [error.code]}}, status=400)
 
     form = BookingForm(data)
+    try:
+        simulate_payment = read_simulate_payment(data, form.fields.keys())
+    except ValidationError as error:
+        return JsonResponse({'errors': {'simulate_payment': [error.code]}}, status=400)
+
     errors = form.json_field_errors()
     if errors:
         return JsonResponse({'errors': errors}, status=400)
@@ -37,7 +43,7 @@ def create_booking(request):
         return JsonResponse({'errors': form.error_codes()}, status=400)
 
     chef = form.instance.preferred_chef
-    if add_on_slugs and chef is None:
+    if chef is None and (add_on_slugs or simulate_payment):
         return JsonResponse({'errors': {'preferred_chef_slug': ['required']}}, status=400)
 
     try:
@@ -47,6 +53,6 @@ def create_booking(request):
     except ValueError:
         return JsonResponse({'errors': {'add_on_slugs': ['invalid_selection']}}, status=400)
 
-    booking = save_booking(form, price)
+    booking = save_booking(form, price, simulate_payment=simulate_payment)
     return JsonResponse({'id': booking.pk}, status=201)
 # VA

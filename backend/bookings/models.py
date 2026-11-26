@@ -54,4 +54,15 @@ class BookingPriceSnapshot(models.Model):
     platform_fee_cad = models.DecimalField(max_digits=11, decimal_places=2)
     total_cad = models.DecimalField(max_digits=11, decimal_places=2)
 
+
+class SimulatedPayment(models.Model):
+    class Outcome(models.TextChoices):
+        SUCCEEDED = 'succeeded', 'Succeeded'
+
+    booking = models.OneToOneField(
+        Booking, on_delete=models.CASCADE, primary_key=True, related_name='simulated_payment',
+    )
+    amount_cad = models.DecimalField(max_digits=11, decimal_places=2)
+    outcome = models.CharField(max_length=9, choices=Outcome.choices)
+
 # VA

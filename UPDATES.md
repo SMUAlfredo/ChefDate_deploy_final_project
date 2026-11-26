@@ -2,6 +2,12 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-11-26 · US-08 simulated booking payment
+
+- Updated `backend/bookings/views.py` and added `payment_validation.py` to accept the optional JSON boolean `simulate_payment`. A simulation requires a valid chef and accepts booking details and selections only. The server calculates the amount, and the booking remains Pending with the existing `201` response. Omitted and false flags retain the ordinary booking behavior.
+- Added `SimulatedPayment` in `models.py` and migration `0004_simulated_payment.py`. Updated `booking_persistence.py` to record the simulated outcome and its CAD amount in the same transaction as the booking and price snapshot.
+- Added `test_simulated_payment.py`. All 52 Django tests passed with `config.settings_test` on in-memory SQLite. Tests verified the CAD 339.25 payment, rejected requests and CSRF enforcement, and rollback of the booking and snapshot on a payment write failure. `makemigrations --check --dry-run` found no changes. Applying, reversing, and reapplying the migration preserved an existing booking and snapshot. React checkout and payment-result display remain pending.
+
 ## 2026-11-26 · US-07 price additional chef guests
 
 - Added the five-guest base-price policy to `frontend/src/cuisines/CuisineChefs.jsx`. Updated `frontend/src/bookings/BookingReview.jsx` and `bookingApi.js` to send the guest count when requesting a quote.
