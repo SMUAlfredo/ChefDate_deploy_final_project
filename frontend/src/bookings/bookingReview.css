@@ -4,6 +4,8 @@
   gap: .75rem;
 }
 
+.booking-simulation { align-items: center; }
+
 .booking-action-secondary {
   color: #215443;
   background: #fff;

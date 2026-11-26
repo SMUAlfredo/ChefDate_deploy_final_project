@@ -20,23 +20,27 @@ function ReviewDetails({ title, details }) {
   );
 }
 
-function BookingQuote({ chefSlug, addOnSlugs, guestCount, addOns }) {
-  const [quote, setQuote] = useState(null);
-  const [unavailable, setUnavailable] = useState(false);
+function useBookingQuote(payload) {
+  const [result, setResult] = useState(null);
 
   useEffect(() => {
-    if (!chefSlug) return;
+    if (!payload.preferred_chef_slug) return;
 
     const controller = new AbortController();
-    quoteBooking(chefSlug, addOnSlugs, guestCount, controller.signal).then(
-      (result) => { if (!controller.signal.aborted) setQuote(result); },
-      () => { if (!controller.signal.aborted) setUnavailable(true); },
+    quoteBooking(payload.preferred_chef_slug, payload.add_on_slugs, payload.guest_count, controller.signal).then(
+      (quote) => { if (!controller.signal.aborted) setResult({ payload, quote }); },
+      () => { if (!controller.signal.aborted) setResult({ payload, unavailable: true }); },
     );
     return () => controller.abort();
-  }, [chefSlug, addOnSlugs, guestCount]);
+  }, [payload]);
 
-  if (!chefSlug) return addOnSlugs.length ? null : <p>Select a chef to see a quote.</p>;
-  if (unavailable) return <p className="feedback feedback--error" role="alert">The quote is unavailable. Edit your booking to try again.</p>;
+  return result?.payload === payload ? result : null;
+}
+
+function BookingQuote({ hasChef, addOns, result }) {
+  if (!hasChef) return addOns.length ? null : <p>Select a chef to see a quote.</p>;
+  if (result?.unavailable) return <p className="feedback feedback--error" role="alert">The quote is unavailable. Edit your booking to try again.</p>;
+  const quote = result?.quote;
   if (!quote) return <p role="status">Loading quote…</p>;
 
   const amount = (value) => `${quote.currency} ${value}`;
@@ -46,7 +50,7 @@ function BookingQuote({ chefSlug, addOnSlugs, guestCount, addOns }) {
     ...quote.add_on_charges.map(({ slug, price_cad: price }) => [addOnNames.get(slug), amount(price)]),
     ['Subtotal', amount(quote.subtotal_cad)],
     ['15% platform fee', amount(quote.platform_fee_cad)],
-    ['Total', amount(quote.total_cad)],
+    ['Estimated total', amount(quote.total_cad)],
   ];
 
   return (
@@ -56,9 +60,15 @@ function BookingQuote({ chefSlug, addOnSlugs, guestCount, addOns }) {
   );
 }
 
-export function BookingReview({ draft, addOnQuantityNote, submissionBlockReason, onEdit, onRequest }) {
+export function BookingReview({
+  draft, addOnQuantityNote, submissionBlockReason, submitting, onEdit, onRequest, onSimulatePayment,
+}) {
   const heading = useRef(null);
   const { payload, addOns, chefName } = draft;
+  const quoteResult = useBookingQuote(payload);
+  const quote = quoteResult?.quote;
+  const hasChef = Boolean(payload.preferred_chef_slug);
+  const submissionDisabled = submitting || Boolean(submissionBlockReason);
 
   useEffect(() => heading.current.focus(), []);
 
@@ -89,18 +99,20 @@ export function BookingReview({ draft, addOnQuantityNote, submissionBlockReason,
             </ul>
           ) : <p>None selected.</p>}
         </section>
-        <BookingQuote
-          chefSlug={payload.preferred_chef_slug}
-          addOnSlugs={payload.add_on_slugs}
-          guestCount={payload.guest_count}
-          addOns={addOns}
-        />
+        <BookingQuote hasChef={hasChef} addOns={addOns} result={quoteResult} />
         {addOnQuantityNote && <p className="field-hint">{addOnQuantityNote}</p>}
         {submissionBlockReason && <p className="field-hint">{submissionBlockReason}</p>}
         <div className="booking-actions">
-          <button type="button" className="booking-action-secondary" onClick={onEdit}>Edit booking</button>
-          <button type="button" onClick={onRequest} disabled={Boolean(submissionBlockReason)}>Request booking</button>
+          <button type="button" className="booking-action-secondary" onClick={onEdit} disabled={submitting}>Edit booking</button>
+          <button type="button" onClick={onRequest} disabled={submissionDisabled}>Request booking</button>
         </div>
+        <div className="booking-actions booking-simulation">
+          <button type="button" onClick={onSimulatePayment} disabled={submissionDisabled || !hasChef || !quote}>
+            Simulate payment
+          </button>
+          {quote && <p className="field-hint">Estimated total {quote.currency} {quote.total_cad}</p>}
+        </div>
+        {submitting && <p role="status">Sending request…</p>}
       </div>
     </>
   );

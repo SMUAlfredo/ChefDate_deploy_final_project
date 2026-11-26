@@ -2,6 +2,12 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-11-26 · US-08 simulated payment in booking review
+
+- Updated `frontend/src/bookings/BookingReview.jsx` and `bookingReview.css` to show the current Django estimate beside Simulate payment. The action requires a chef and a successful quote for the current draft. Ordinary booking stays available when its selections are valid.
+- Updated `BookingForm.jsx` to submit the draft with `simulate_payment: true` through the existing booking client. Both actions are disabled during submission. Success shows the ID, Pending status, and that no payment was charged. Rejections preserve the draft, and failed acknowledgements prompt the user to check the booking before trying again.
+- Passed `npm ci --offline` and `npm run build` in an isolated frontend copy. In Chrome at 375 pixels with seeded Django and in-memory SQLite, verified quote freshness, a single Pending booking with a matching confirmation ID and CAD 339.25 payment and snapshot, an ordinary booking without a payment, and draft retention after a rejection. Simulating a lost acknowledgement after the database write caused no automatic retry.
+
 ## 2026-11-26 · US-08 simulated booking payment
 
 - Updated `backend/bookings/views.py` and added `payment_validation.py` to accept the optional JSON boolean `simulate_payment`. A simulation requires a valid chef and accepts booking details and selections only. The server calculates the amount, and the booking remains Pending with the existing `201` response. Omitted and false flags retain the ordinary booking behavior.
