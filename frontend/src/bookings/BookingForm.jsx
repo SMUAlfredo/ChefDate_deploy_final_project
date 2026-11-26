@@ -13,6 +13,15 @@ export function BookingForm({ hidden, preferredCuisine, preferredChef, onBrowseC
   const reviewButtonRef = useRef(null);
   const addOnCatalog = useBookingAddOnCatalog();
   const addOnDraft = useBookingAddOnDraft();
+  const selectedAddOns = (addOnCatalog.addOns ?? [])
+    .filter(({ slug }) => addOnDraft.quantities[slug] > 0)
+    .map(({ slug, name }) => ({ slug, name, quantity: addOnDraft.quantities[slug] }));
+  const submissionBlockReason = !preferredChef?.slug && selectedAddOns.length > 0
+    ? 'Choose a chef or remove the selected add-ons before submitting.'
+    : '';
+  const addOnQuantityNote = selectedAddOns.some(({ quantity }) => quantity > 1)
+    ? 'The quote and booking request include one unit of each selected add-on.'
+    : '';
   const fields = feedback?.fields;
   const chefErrors = feedback?.chefSlug === preferredChef?.slug ? fields?.preferred_chef_slug : undefined;
   const hasFieldErrors = chefErrors?.length || Object.keys(fields ?? {}).some((name) => name !== 'preferred_chef_slug');
@@ -35,6 +44,7 @@ export function BookingForm({ hidden, preferredCuisine, preferredChef, onBrowseC
     const payload = Object.fromEntries(new FormData(form));
     payload.cuisine_type = preferredCuisine;
     if (preferredChef?.slug) payload.preferred_chef_slug = preferredChef.slug;
+    payload.add_on_slugs = selectedAddOns.map(({ slug }) => slug);
     const eventDate = new Date(payload.event_at);
     if (Number.isNaN(eventDate.getTime())) {
       setFeedback({ type: 'error', fields: { event_at: ['invalid'] } });
@@ -53,10 +63,7 @@ export function BookingForm({ hidden, preferredCuisine, preferredChef, onBrowseC
         return;
       }
 
-      const addOns = (addOnCatalog.addOns ?? [])
-        .filter(({ slug }) => addOnDraft.quantities[slug] > 0)
-        .map(({ slug, name }) => ({ slug, name, quantity: addOnDraft.quantities[slug] }));
-      setReview({ payload, addOns, chefName: preferredChef?.name });
+      setReview({ payload, addOns: selectedAddOns, chefName: preferredChef?.name });
       return;
     }
 
@@ -69,7 +76,7 @@ export function BookingForm({ hidden, preferredCuisine, preferredChef, onBrowseC
   }
 
   async function sendBooking(form, payload) {
-    if (submitting) return;
+    if (submitting || (!payload.preferred_chef_slug && payload.add_on_slugs.length > 0)) return;
     setReview(null);
     setSubmitting(true);
     setFeedback(null);
@@ -105,12 +112,13 @@ export function BookingForm({ hidden, preferredCuisine, preferredChef, onBrowseC
         className="booking"
         hidden={Boolean(review)}
         onSubmit={handleSubmit}
-        onChange={addOnDraft.handleGuestCountChange}
+        onInput={addOnDraft.handleGuestCountChange}
       >
         {feedback?.type === 'success' && (
           <div className="feedback feedback--success" role="status">
             <strong>Booking request received.</strong>
             <p>Booking ID: {feedback.id}</p>
+            <p>Status: Pending</p>
           </div>
         )}
         {feedback?.type === 'error' && (!fields || hasFieldErrors) && (
@@ -137,9 +145,14 @@ export function BookingForm({ hidden, preferredCuisine, preferredChef, onBrowseC
           quantities={addOnDraft.quantities}
           onQuantityChange={addOnDraft.setQuantity}
         />
+        {fields?.add_on_slugs?.length > 0 && (
+          <p className="field-error" role="alert">Check the selected add-ons. Change your selection and try again.</p>
+        )}
+        {addOnQuantityNote && <p className="field-hint">{addOnQuantityNote}</p>}
+        {submissionBlockReason && <p className="field-hint">{submissionBlockReason}</p>}
 
         <div className="booking-actions">
-          <button type="submit" disabled={submitting}>
+          <button type="submit" disabled={submitting || Boolean(submissionBlockReason)}>
             {submitting ? 'Sending request…' : 'Request booking'}
           </button>
           <button ref={reviewButtonRef} type="submit" className="booking-action-secondary" disabled={submitting}>
@@ -150,6 +163,8 @@ export function BookingForm({ hidden, preferredCuisine, preferredChef, onBrowseC
       {review && !hidden && (
         <BookingReview
           draft={review}
+          addOnQuantityNote={addOnQuantityNote}
+          submissionBlockReason={submissionBlockReason}
           onEdit={editBooking}
           onRequest={() => sendBooking(formRef.current, review.payload)}
         />

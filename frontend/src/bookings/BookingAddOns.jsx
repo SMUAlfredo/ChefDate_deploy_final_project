@@ -70,7 +70,7 @@ export function BookingAddOns({ catalog, maxQuantity, quantities, onQuantityChan
       {addOns?.length === 0 && <p role="status">No add-ons are available.</p>}
       {addOns?.length > 0 && (
         <>
-          <p className="field-hint">Each add-on unit covers up to {guestsPerAddOn} guests. Selections are for this draft only.</p>
+          <p className="field-hint">Each add-on unit covers up to {guestsPerAddOn} guests.</p>
           <p className="field-hint" role="status">
             {maxQuantity > 0 ? `Maximum per add-on for this booking: ${maxQuantity}.` : 'Enter the number of guests to choose add-ons.'}
           </p>

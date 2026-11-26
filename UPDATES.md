@@ -2,6 +2,12 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-11-26 · US-07 submit selected booking add-ons
+
+- Updated `frontend/src/bookings/BookingForm.jsx` and `BookingReview.jsx` to send the same add-on slugs for quotes and booking requests. The form and review require a chef when add-ons are selected. Django add-on and chef field errors return the user to the intact draft. Successful requests display the booking ID and Pending status.
+- Kept the quantity controls and five-guest coverage note in `BookingAddOns.jsx`. Removed draft-only wording and explained on both screens that the quote and booking request include one unit per selected service. Removed the unused quote hint rule from `bookingReview.css`.
+- Passed `npm ci --offline` and `npm run build` in an isolated frontend copy. In Chrome with Django on in-memory SQLite, matched the confirmation ID for `demo-neha-sen` and both add-ons to a Pending booking and its CAD 339.25 snapshot. Verified matching quote and booking selections, draft retention after real Django add-on and chef rejections, successful retry, and the no-chef flow after removing extras. Simulated payment remains pending.
+
 ## 2026-11-26 · US-07 save booking price snapshots
 
 - Updated `backend/bookings/views.py` to accept optional `add_on_slugs` and require a valid chef when the selection is nonempty. `add_on_validation.py`, `quote_forms.py`, `quote_views.py`, and `pricing.py` share the quote and booking validation and charge formatting. Django recalculates prices from the catalog and retains the Pending status and `201` booking ID response.

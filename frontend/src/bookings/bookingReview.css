@@ -32,4 +32,3 @@
 .booking-review-details dd { margin: 0; overflow-wrap: anywhere; white-space: pre-wrap; }
 .booking-quote dd { text-align: right; }
 .booking-quote dl > div:last-child { font-weight: 750; }
-.booking-quote .field-hint { margin-top: .5rem; }

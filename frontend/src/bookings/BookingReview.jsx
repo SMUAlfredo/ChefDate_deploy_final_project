@@ -20,7 +20,7 @@ function ReviewDetails({ title, details }) {
   );
 }
 
-function BookingQuote({ chefSlug, addOns }) {
+function BookingQuote({ chefSlug, addOnSlugs, addOns }) {
   const [quote, setQuote] = useState(null);
   const [unavailable, setUnavailable] = useState(false);
 
@@ -28,14 +28,14 @@ function BookingQuote({ chefSlug, addOns }) {
     if (!chefSlug) return;
 
     const controller = new AbortController();
-    quoteBooking(chefSlug, addOns.map(({ slug }) => slug), controller.signal).then(
+    quoteBooking(chefSlug, addOnSlugs, controller.signal).then(
       (result) => { if (!controller.signal.aborted) setQuote(result); },
       () => { if (!controller.signal.aborted) setUnavailable(true); },
     );
     return () => controller.abort();
-  }, [chefSlug, addOns]);
+  }, [chefSlug, addOnSlugs]);
 
-  if (!chefSlug) return <p>Select a chef to see a quote.</p>;
+  if (!chefSlug) return addOnSlugs.length ? null : <p>Select a chef to see a quote.</p>;
   if (unavailable) return <p className="feedback feedback--error" role="alert">The quote is unavailable. Edit your booking to try again.</p>;
   if (!quote) return <p role="status">Loading quote…</p>;
 
@@ -52,12 +52,11 @@ function BookingQuote({ chefSlug, addOns }) {
   return (
     <div role="status" className="booking-quote">
       <ReviewDetails title="Price quote" details={details} />
-      {addOns.length > 0 && <p className="field-hint">This quote includes one unit per selected add-on.</p>}
     </div>
   );
 }
 
-export function BookingReview({ draft, onEdit, onRequest }) {
+export function BookingReview({ draft, addOnQuantityNote, submissionBlockReason, onEdit, onRequest }) {
   const heading = useRef(null);
   const { payload, addOns, chefName } = draft;
 
@@ -90,11 +89,12 @@ export function BookingReview({ draft, onEdit, onRequest }) {
             </ul>
           ) : <p>None selected.</p>}
         </section>
-        <BookingQuote chefSlug={payload.preferred_chef_slug} addOns={addOns} />
-        <p className="field-hint">Add-on selections are for this preview only. They are not saved with the booking request.</p>
+        <BookingQuote chefSlug={payload.preferred_chef_slug} addOnSlugs={payload.add_on_slugs} addOns={addOns} />
+        {addOnQuantityNote && <p className="field-hint">{addOnQuantityNote}</p>}
+        {submissionBlockReason && <p className="field-hint">{submissionBlockReason}</p>}
         <div className="booking-actions">
           <button type="button" className="booking-action-secondary" onClick={onEdit}>Edit booking</button>
-          <button type="button" onClick={onRequest}>Request booking</button>
+          <button type="button" onClick={onRequest} disabled={Boolean(submissionBlockReason)}>Request booking</button>
         </div>
       </div>
     </>
