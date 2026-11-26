@@ -36,6 +36,21 @@ class BookingPriceTests(SimpleTestCase):
         self.assertEqual(price.platform_fee_cad, Decimal('24.77'))
         self.assertEqual(price.total_cad, Decimal('189.87'))
 
+    def test_extra_guests_each_add_ten_percent_of_base_chef_price(self):
+        cases = ((5, '165.00'), (6, '181.50'), (7, '198.00'))
+        for guests, expected_chef_price in cases:
+            with self.subTest(guests=guests):
+                price = calculate_booking_price(self.chef, ['cleaning'], guests)
+                self.assertEqual(price.chef_price_cad, Decimal(expected_chef_price))
+                self.assertEqual(price.add_on_charges_cad, (('cleaning', Decimal('50.00')),))
+
+    def test_rounds_adjusted_chef_price_to_cents_before_the_fee(self):
+        chef = Chef(base_price_cad=Decimal('165.05'))
+        price = calculate_booking_price(chef, [], 6)
+
+        self.assertEqual(price.chef_price_cad, Decimal('181.56'))
+        self.assertEqual(price.platform_fee_cad, Decimal('27.23'))
+
     def test_rejects_unknown_add_on(self):
         with self.assertRaisesRegex(ValueError, 'Unknown add-on slug'):
             calculate_booking_price(self.chef, ['cleaning', 'unknown'])

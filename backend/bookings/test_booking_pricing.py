@@ -74,6 +74,25 @@ class BookingPricingTests(TestCase):
             self.assertEqual(snapshot.add_on_charges, [{'slug': 'cleaning', 'price_cad': '50.00'}])
             self.assertEqual(snapshot.total_cad, Decimal('247.25'))
 
+    def test_saves_the_adjusted_price_for_extra_guests(self):
+        response = self.post_booking(
+            preferred_chef_slug=self.chef.slug, add_on_slugs=['cleaning', 'waitstaff'], guest_count=6,
+        )
+
+        self.assertEqual(response.status_code, 201)
+        snapshot = BookingPriceSnapshot.objects.get(booking_id=response.json()['id'])
+        self.assertEqual(snapshot.chef_price_cad, Decimal('181.50'))
+        self.assertEqual(snapshot.subtotal_cad, Decimal('311.50'))
+        self.assertEqual(snapshot.platform_fee_cad, Decimal('46.73'))
+        self.assertEqual(snapshot.total_cad, Decimal('358.23'))
+
+    def test_unrepresentable_price_is_rejected_without_a_booking(self):
+        response = self.post_booking(preferred_chef_slug=self.chef.slug, guest_count=10000000)
+
+        self.assertEqual(response.status_code, 400)
+        self.assertEqual(response.json(), {'errors': {'guest_count': ['max_value']}})
+        self.assertFalse(Booking.objects.exists())
+
     def test_invalid_add_ons_return_field_errors_without_saving(self):
         cases = (
             (None, 'invalid_type'),

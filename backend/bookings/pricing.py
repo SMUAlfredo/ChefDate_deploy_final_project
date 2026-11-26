@@ -7,7 +7,14 @@ from catalog.models import Chef
 
 
 PLATFORM_FEE_RATE = Decimal('0.15')
+BASE_GUEST_COUNT = 5
+EXTRA_GUEST_RATE = Decimal('0.10')
 CENT = Decimal('0.01')
+MAX_CHEF_PRICE = Decimal('99999999.99')
+
+
+class GuestCountPricingError(ValueError):
+    pass
 
 
 @dataclass(frozen=True)
@@ -19,7 +26,9 @@ class BookingPrice:
     total_cad: Decimal
 
 
-def calculate_booking_price(chef: Chef, add_on_slugs: Iterable[str]) -> BookingPrice:
+def calculate_booking_price(
+    chef: Chef, add_on_slugs: Iterable[str], guest_count: int = BASE_GUEST_COUNT,
+) -> BookingPrice:
     """Price a booking in CAD. Each selected add-on is charged once."""
     add_on_charges = {}
     for slug in add_on_slugs:
@@ -29,7 +38,11 @@ def calculate_booking_price(chef: Chef, add_on_slugs: Iterable[str]) -> BookingP
             raise ValueError('Duplicate add-on slug.')
         add_on_charges[slug] = ADD_ONS[slug].price_cad
 
-    chef_price = chef.base_price_cad
+    extra_guests = max(guest_count - BASE_GUEST_COUNT, 0)
+    chef_price = chef.base_price_cad * (1 + EXTRA_GUEST_RATE * extra_guests)
+    if chef_price >= MAX_CHEF_PRICE + CENT / 2:
+        raise GuestCountPricingError('The chef price is too large to save.')
+    chef_price = chef_price.quantize(CENT, rounding=ROUND_HALF_UP)
     subtotal = sum(add_on_charges.values(), chef_price)
     fee = (subtotal * PLATFORM_FEE_RATE).quantize(CENT, rounding=ROUND_HALF_UP)
     return BookingPrice(chef_price, tuple(add_on_charges.items()), subtotal, fee, subtotal + fee)

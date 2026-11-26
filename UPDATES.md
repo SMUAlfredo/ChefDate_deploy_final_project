@@ -2,6 +2,12 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-11-26 · US-07 price additional chef guests
+
+- Added the five-guest base-price policy to `frontend/src/cuisines/CuisineChefs.jsx`. Updated `frontend/src/bookings/BookingReview.jsx` and `bookingApi.js` to send the guest count when requesting a quote.
+- Updated `backend/bookings/pricing.py`, `quote_forms.py`, `quote_views.py`, and `views.py` to add 10% of the chef's base price per guest above five. Django rounds the adjusted chef price to cents before applying the platform fee. Quotes that omit the guest count retain base pricing. Bookings store the adjusted price in the existing snapshot.
+- All 45 Django tests passed on in-memory SQLite, including added checks in `test_pricing.py`, `test_quote.py`, and `test_booking_pricing.py`. The frontend install and build passed. In Chrome at 375 pixels with seeded Django and in-memory SQLite, verified the picker notice, quotes of CAD 339.25, CAD 358.23, and CAD 377.20 for five, six, and seven guests with `demo-neha-sen` and both add-ons, and a matching Pending snapshot at seven guests. Simulated payment remains pending.
+
 ## 2026-11-26 · US-07 submit selected booking add-ons
 
 - Updated `frontend/src/bookings/BookingForm.jsx` and `BookingReview.jsx` to send the same add-on slugs for quotes and booking requests. The form and review require a chef when add-ons are selected. Django add-on and chef field errors return the user to the intact draft. Successful requests display the booking ID and Pending status.

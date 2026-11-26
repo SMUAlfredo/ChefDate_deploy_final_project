@@ -8,7 +8,7 @@ from .add_on_validation import read_add_on_slugs
 from .booking_persistence import save_booking
 from .forms import BookingForm
 from .json_request import read_json_object
-from .pricing import calculate_booking_price
+from .pricing import GuestCountPricingError, calculate_booking_price
 
 
 @require_GET
@@ -41,7 +41,9 @@ def create_booking(request):
         return JsonResponse({'errors': {'preferred_chef_slug': ['required']}}, status=400)
 
     try:
-        price = calculate_booking_price(chef, add_on_slugs) if chef is not None else None
+        price = calculate_booking_price(chef, add_on_slugs, form.cleaned_data['guest_count']) if chef else None
+    except GuestCountPricingError:
+        return JsonResponse({'errors': {'guest_count': ['max_value']}}, status=400)
     except ValueError:
         return JsonResponse({'errors': {'add_on_slugs': ['invalid_selection']}}, status=400)
 

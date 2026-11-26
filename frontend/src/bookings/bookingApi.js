@@ -12,10 +12,11 @@ async function postBookingJson(path, payload, signal) {
   });
 }
 
-export async function quoteBooking(chefSlug, addOnSlugs, signal) {
+export async function quoteBooking(chefSlug, addOnSlugs, guestCount, signal) {
   const response = await postBookingJson('/api/bookings/quote/', {
     preferred_chef_slug: chefSlug,
     add_on_slugs: addOnSlugs,
+    guest_count: guestCount,
   }, signal);
   if (!response.ok) throw new Error('Could not load quote');
   return response.json();

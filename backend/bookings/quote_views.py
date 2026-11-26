@@ -4,7 +4,7 @@ from django.views.decorators.http import require_POST
 from catalog.models import Chef
 
 from .json_request import read_json_object
-from .pricing import calculate_booking_price, serialize_add_on_charges
+from .pricing import GuestCountPricingError, calculate_booking_price, serialize_add_on_charges
 from .quote_forms import QuoteForm
 
 
@@ -25,7 +25,9 @@ def quote_booking(request):
         return JsonResponse({'errors': {'preferred_chef_slug': ['unknown_chef']}}, status=400)
 
     try:
-        price = calculate_booking_price(chef, form.cleaned_data['add_on_slugs'])
+        price = calculate_booking_price(chef, form.cleaned_data['add_on_slugs'], form.cleaned_data['guest_count'])
+    except GuestCountPricingError:
+        return JsonResponse({'errors': {'guest_count': ['max_value']}}, status=400)
     except ValueError:
         return JsonResponse({'errors': {'add_on_slugs': ['invalid_selection']}}, status=400)
 

@@ -76,6 +76,28 @@ class BookingQuoteTests(TestCase):
                 self.assertEqual(response.status_code, 400)
                 self.assertEqual(response.json(), {'errors': {'preferred_chef_slug': [code]}})
 
+    def test_quote_prices_extra_guests_with_both_add_ons(self):
+        response = self.post_quote({
+            'preferred_chef_slug': self.chef.slug,
+            'add_on_slugs': ['cleaning', 'waitstaff'],
+            'guest_count': 6,
+        })
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.json()['chef_price_cad'], '181.50')
+        self.assertEqual(response.json()['subtotal_cad'], '311.50')
+        self.assertEqual(response.json()['platform_fee_cad'], '46.73')
+        self.assertEqual(response.json()['total_cad'], '358.23')
+        self.assertFalse(Booking.objects.exists())
+
+    def test_invalid_guest_counts_return_field_errors(self):
+        cases = ((None, 'invalid_type'), ('6', 'invalid_type'), (0, 'min_value'), (10000000, 'max_value'))
+        for guests, code in cases:
+            with self.subTest(guests=guests):
+                response = self.post_quote({'preferred_chef_slug': self.chef.slug, 'guest_count': guests})
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(response.json(), {'errors': {'guest_count': [code]}})
+
     def test_invalid_add_ons_return_field_errors(self):
         cases = (
             (None, 'invalid_type'),
