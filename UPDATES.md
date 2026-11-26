@@ -2,6 +2,12 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-11-26 · US-07 read-only booking quote endpoint
+
+- Registered `POST /api/bookings/quote/` in `backend/bookings/urls.py`. Added `quote_forms.py` and `quote_views.py` to validate the selections, resolve the chef, and return the server-calculated CAD breakdown as two-decimal strings. The existing CSRF middleware applies to the quote route.
+- Extracted the JSON body checks into `backend/bookings/json_request.py` and reused them in `views.py`. The booking creation route accepts requests with or without a chef preference.
+- Added `backend/bookings/test_quote.py`. All 32 Django tests passed on in-memory SQLite with `config.settings_test`. The tests verified the CAD 339.25 quote, chef-only pricing, invalid selections, CSRF, and the unchanged booking count. React integration and price persistence remain pending.
+
 ## 2026-11-26 · US-07 booking price calculation
 
 - Added `backend/bookings/pricing.py` to calculate a CAD price breakdown from the selected chef's stored price and the fixed catalog prices. It rejects unknown and duplicate add-on slugs and rounds the 15% platform fee to cents with `ROUND_HALF_UP`.
