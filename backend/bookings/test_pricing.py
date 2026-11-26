@@ -1,0 +1,45 @@
+from decimal import Decimal
+
+from django.test import SimpleTestCase
+
+from catalog.models import Chef
+
+from .pricing import BookingPrice, calculate_booking_price
+
+
+class BookingPriceTests(SimpleTestCase):
+    def setUp(self):
+        self.chef = Chef(base_price_cad=Decimal('165.00'))
+
+    def test_prices_chef_without_add_ons(self):
+        self.assertEqual(calculate_booking_price(self.chef, []), BookingPrice(
+            chef_price_cad=Decimal('165.00'),
+            add_on_charges_cad=(),
+            subtotal_cad=Decimal('165.00'),
+            platform_fee_cad=Decimal('24.75'),
+            total_cad=Decimal('189.75'),
+        ))
+
+    def test_prices_chef_with_both_add_ons(self):
+        self.assertEqual(calculate_booking_price(self.chef, ['cleaning', 'waitstaff']), BookingPrice(
+            chef_price_cad=Decimal('165.00'),
+            add_on_charges_cad=(('cleaning', Decimal('50.00')), ('waitstaff', Decimal('80.00'))),
+            subtotal_cad=Decimal('295.00'),
+            platform_fee_cad=Decimal('44.25'),
+            total_cad=Decimal('339.25'),
+        ))
+
+    def test_rounds_half_cent_fee_up(self):
+        chef = Chef(base_price_cad=Decimal('165.10'))
+        price = calculate_booking_price(chef, [])
+
+        self.assertEqual(price.platform_fee_cad, Decimal('24.77'))
+        self.assertEqual(price.total_cad, Decimal('189.87'))
+
+    def test_rejects_unknown_add_on(self):
+        with self.assertRaisesRegex(ValueError, 'Unknown add-on slug'):
+            calculate_booking_price(self.chef, ['cleaning', 'unknown'])
+
+    def test_rejects_duplicate_add_on(self):
+        with self.assertRaisesRegex(ValueError, 'Duplicate add-on slug'):
+            calculate_booking_price(self.chef, ['cleaning', 'waitstaff', 'cleaning'])

@@ -2,6 +2,12 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-11-26 · US-07 booking price calculation
+
+- Added `backend/bookings/pricing.py` to calculate a CAD price breakdown from the selected chef's stored price and the fixed catalog prices. It rejects unknown and duplicate add-on slugs and rounds the 15% platform fee to cents with `ROUND_HALF_UP`.
+- Added `backend/bookings/test_pricing.py` to cover chef-only pricing, both add-ons, a half-cent fee, and invalid selections. All 26 Django tests passed with `config.settings_test` on in-memory SQLite, including the existing booking and catalog tests.
+- Endpoint integration, React integration, and price persistence remain pending.
+
 ## 2026-11-26 · Verify the read-only add-on catalog
 
 - Reviewed the existing catalog implementation in `backend/catalog/add_ons.py`, `backend/catalog/add_on_views.py`, `backend/catalog/urls.py`, and `backend/catalog/test_add_ons.py`. `GET /api/catalog/add-ons/` returns `cleaning` at CAD 50.00 and `waitstaff` at CAD 80.00 with two-decimal price strings. The fixed prices are reusable by future server-side pricing.
