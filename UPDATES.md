@@ -2,6 +2,11 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-11-30 - Add the AAK ChefDate logo
+
+- Added the AAK monogram beside the ChefDate name in `frontend/src/SiteHeader.jsx` and styled it in `frontend/src/styles.css`.
+- Passed the locked npm install and production build. Edge verified the logo and Home and Account navigation at 375px and 1440px in the local preview. Hosted verification remains pending.
+
 ## 2026-11-30 - Add customer login and signup
 
 - Added sign-in, signup, and sign-out to the existing Django session flow in `backend/accounts/` and wired the account API in `backend/config/urls.py`. Django validates registration and hashes passwords. Account writes require CSRF, and the session response returns only the current username.

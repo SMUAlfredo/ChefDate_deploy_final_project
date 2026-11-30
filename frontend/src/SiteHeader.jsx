@@ -6,7 +6,10 @@ export function SiteHeader({ viewingHome, viewingBooking, viewingStatus, viewing
   return (
     <header className="site-header">
       <div className="site-header__content">
-        <p className="brand">ChefDate</p>
+        <p className="brand">
+          <span className="brand__mark" aria-hidden="true">AAK</span>
+          <span>ChefDate</span>
+        </p>
         <nav className="site-nav" aria-label="Main navigation">
           <ul>
             <li><a href="#/" aria-current={viewingHome ? 'location' : undefined}>Home</a></li>
