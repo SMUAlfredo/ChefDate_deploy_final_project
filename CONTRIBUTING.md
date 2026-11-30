@@ -84,7 +84,7 @@ Open [Django Admin](http://127.0.0.1:8000/admin/) and sign in with your developm
 
 ## 5. Start the booking frontend
 
-Keep Django running on port 8000. In a second PowerShell terminal, follow the [Vite setup](README.md#start-the-frontend). Open the booking form on port 5173 and submit a synthetic request. Check that the confirmation shows a booking ID and that the request appears as Pending in Django Admin.
+Keep Django running on port 8000. From `frontend/` in a second PowerShell terminal, run `npm ci` and `npm run dev:frontend`. To start and stop both services together, use [the combined startup command](README.md#start-the-frontend) after stopping the separate Django process. Open the booking form on port 5173 and submit a synthetic request. Check that the confirmation shows a booking ID and that the request appears as Pending in Django Admin.
 
 ## 6. Open your first pull request
 

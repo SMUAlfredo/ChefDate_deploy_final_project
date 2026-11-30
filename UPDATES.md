@@ -2,6 +2,13 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-11-30 · Start Django with the local booking frontend
+
+- Found that the running Vite server returned HTTP 502 because Django was absent on port 8000. Read-only checks of the configured Neon database found six cuisines, 18 chefs, six photos, and the booking and sequence privileges required for inserts.
+- Updated `frontend/package.json`, added `frontend/scripts/start-local.mjs` and `backend/start_local.py`, and documented startup in `README.md` and `CONTRIBUTING.md`. The combined command starts Django, waits for the catalog, and then starts Vite. The standalone Vite command remains available.
+- All 52 Django tests passed on in-memory SQLite. The locked frontend install and build passed in an isolated copy. Through the launcher and Vite proxy, an isolated SQLite integration check verified catalog and CSRF responses, a rejected POST without a token, an HTTP 201 booking with a simulated payment, and release of both ports. The temporary test database was still open when the test harness attempted cleanup.
+- Restored the running local frontend and checked the Neon-backed catalog, JPEG, CSRF token and CAD 339.25 quote through Vite. No live booking or schema change was made.
+
 ## 2026-11-30 · Prepare the private ChefDate technical guide
 
 - Created the local, editable `ChefDate - Guia tecnica.docx` with the backend file inventory, database relationships, migration and catalog setup, Neon connection settings with placeholders, and the React booking flow.

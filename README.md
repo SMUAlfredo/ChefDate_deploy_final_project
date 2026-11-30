@@ -52,9 +52,9 @@ call_command('seed_demo_catalog')
 uv run --locked python manage.py shell --settings=config.settings_test --command $chefDateCatalogSmokeTest
 ```
 
-### Start the backend
+### Start the backend separately
 
-After preparing the local database, start Django from `backend/`.
+For backend-only work or to manage Django in a separate terminal, start it from `backend/`.
 
 ```powershell
 uv run --locked python manage.py runserver 127.0.0.1:8000 --settings=config.settings
@@ -62,7 +62,7 @@ uv run --locked python manage.py runserver 127.0.0.1:8000 --settings=config.sett
 
 ### Start the frontend
 
-In another PowerShell terminal at the repository root, install the locked frontend dependencies and start Vite.
+After setting up the backend dependencies and database, run the following from the repository root. The command starts Django on port 8000, waits for its catalog API to respond, and then starts Vite. Stop both services with Ctrl+C. Restart the command after editing backend Python files.
 
 ```powershell
 Set-Location .\frontend
@@ -70,7 +70,9 @@ npm.cmd ci
 npm.cmd run dev
 ```
 
-Open the [booking form](http://127.0.0.1:5173/). To review a synthetic booking, create a local development account with `uv run python manage.py createsuperuser` from `backend/` and sign in to [Django Admin](http://127.0.0.1:8000/admin/).
+Open the [booking form](http://127.0.0.1:5173/). If Django is already running on port 8000, use `npm run dev:frontend` from `frontend/` to start Vite alone. Django uses the configured database for the browser's API requests. For Neon, configure `backend/.env` as described below.
+
+To review a synthetic booking, create a local development account with `uv run python manage.py createsuperuser` from `backend/` and sign in to [Django Admin](http://127.0.0.1:8000/admin/).
 
 Django generates a temporary secret key for each process during local development. If you need a stable key across restarts, set `DJANGO_SECRET_KEY` in your environment and keep the value private.
 
