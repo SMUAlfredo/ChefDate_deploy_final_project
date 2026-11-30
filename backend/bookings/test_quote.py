@@ -37,6 +37,7 @@ class BookingQuoteTests(TestCase):
             'preferred_chef_slug': self.chef.slug,
             'add_on_slugs': ['cleaning', 'waitstaff'],
             'total_cad': '1.00',
+            'tax_cad': '0.00',
         })
 
         self.assertEqual(response.status_code, 200)
@@ -49,7 +50,8 @@ class BookingQuoteTests(TestCase):
             ],
             'subtotal_cad': '295.00',
             'platform_fee_cad': '44.25',
-            'total_cad': '339.25',
+            'tax_cad': '47.50',
+            'total_cad': '386.75',
         })
         self.assertEqual(Booking.objects.count(), count_before)
 
@@ -65,7 +67,8 @@ class BookingQuoteTests(TestCase):
                     'add_on_charges': [],
                     'subtotal_cad': '165.00',
                     'platform_fee_cad': '24.75',
-                    'total_cad': '189.75',
+                    'tax_cad': '26.57',
+                    'total_cad': '216.32',
                 })
 
     def test_missing_or_unknown_chef_returns_field_errors(self):
@@ -87,7 +90,8 @@ class BookingQuoteTests(TestCase):
         self.assertEqual(response.json()['chef_price_cad'], '181.50')
         self.assertEqual(response.json()['subtotal_cad'], '311.50')
         self.assertEqual(response.json()['platform_fee_cad'], '46.73')
-        self.assertEqual(response.json()['total_cad'], '358.23')
+        self.assertEqual(response.json()['tax_cad'], '50.15')
+        self.assertEqual(response.json()['total_cad'], '408.38')
         self.assertFalse(Booking.objects.exists())
 
     def test_invalid_guest_counts_return_field_errors(self):

@@ -61,7 +61,7 @@ class BookingPricingTests(TestCase):
         ])
         self.assertEqual(snapshot.subtotal_cad, Decimal('295.00'))
         self.assertEqual(snapshot.platform_fee_cad, Decimal('44.25'))
-        self.assertEqual(snapshot.total_cad, Decimal('339.25'))
+        self.assertEqual(snapshot.total_cad, Decimal('386.75'))
 
     def test_saved_prices_survive_catalog_changes(self):
         response = self.post_booking(preferred_chef_slug=self.chef.slug, add_on_slugs=['cleaning'])
@@ -72,7 +72,7 @@ class BookingPricingTests(TestCase):
             snapshot = BookingPriceSnapshot.objects.get(booking_id=response.json()['id'])
             self.assertEqual(snapshot.chef_price_cad, Decimal('165.00'))
             self.assertEqual(snapshot.add_on_charges, [{'slug': 'cleaning', 'price_cad': '50.00'}])
-            self.assertEqual(snapshot.total_cad, Decimal('247.25'))
+            self.assertEqual(snapshot.total_cad, Decimal('281.87'))
 
     def test_saves_the_adjusted_price_for_extra_guests(self):
         response = self.post_booking(
@@ -84,7 +84,7 @@ class BookingPricingTests(TestCase):
         self.assertEqual(snapshot.chef_price_cad, Decimal('181.50'))
         self.assertEqual(snapshot.subtotal_cad, Decimal('311.50'))
         self.assertEqual(snapshot.platform_fee_cad, Decimal('46.73'))
-        self.assertEqual(snapshot.total_cad, Decimal('358.23'))
+        self.assertEqual(snapshot.total_cad, Decimal('408.38'))
 
     def test_unrepresentable_price_is_rejected_without_a_booking(self):
         response = self.post_booking(preferred_chef_slug=self.chef.slug, guest_count=10000000)
@@ -129,7 +129,7 @@ class BookingPricingTests(TestCase):
         self.assertEqual(response.status_code, 201)
         snapshot = BookingPriceSnapshot.objects.get(booking_id=response.json()['id'])
         self.assertEqual(snapshot.add_on_charges, [])
-        self.assertEqual(snapshot.total_cad, Decimal('189.75'))
+        self.assertEqual(snapshot.total_cad, Decimal('216.32'))
 
     def test_requests_without_a_chef_keep_the_original_behavior(self):
         for selections in ({}, {'add_on_slugs': []}):

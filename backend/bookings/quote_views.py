@@ -37,5 +37,6 @@ def quote_booking(request):
         'add_on_charges': serialize_add_on_charges(price),
         'subtotal_cad': format(price.subtotal_cad, '.2f'),
         'platform_fee_cad': format(price.platform_fee_cad, '.2f'),
+        'tax_cad': format(price.tax_cad, '.2f'),
         'total_cad': format(price.total_cad, '.2f'),
     })

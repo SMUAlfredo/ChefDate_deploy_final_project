@@ -17,7 +17,8 @@ class BookingPriceTests(SimpleTestCase):
             add_on_charges_cad=(),
             subtotal_cad=Decimal('165.00'),
             platform_fee_cad=Decimal('24.75'),
-            total_cad=Decimal('189.75'),
+            tax_cad=Decimal('26.57'),
+            total_cad=Decimal('216.32'),
         ))
 
     def test_prices_chef_with_both_add_ons(self):
@@ -26,7 +27,8 @@ class BookingPriceTests(SimpleTestCase):
             add_on_charges_cad=(('cleaning', Decimal('50.00')), ('waitstaff', Decimal('80.00'))),
             subtotal_cad=Decimal('295.00'),
             platform_fee_cad=Decimal('44.25'),
-            total_cad=Decimal('339.25'),
+            tax_cad=Decimal('47.50'),
+            total_cad=Decimal('386.75'),
         ))
 
     def test_rounds_half_cent_fee_up(self):
@@ -34,7 +36,8 @@ class BookingPriceTests(SimpleTestCase):
         price = calculate_booking_price(chef, [])
 
         self.assertEqual(price.platform_fee_cad, Decimal('24.77'))
-        self.assertEqual(price.total_cad, Decimal('189.87'))
+        self.assertEqual(price.tax_cad, Decimal('26.58'))
+        self.assertEqual(price.total_cad, Decimal('216.45'))
 
     def test_extra_guests_each_add_ten_percent_of_base_chef_price(self):
         cases = ((5, '165.00'), (6, '181.50'), (7, '198.00'))

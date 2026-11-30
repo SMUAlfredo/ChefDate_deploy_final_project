@@ -7,6 +7,7 @@ from catalog.models import Chef
 
 
 PLATFORM_FEE_RATE = Decimal('0.15')
+TAX_RATE = Decimal('0.14')
 BASE_GUEST_COUNT = 5
 EXTRA_GUEST_RATE = Decimal('0.10')
 CENT = Decimal('0.01')
@@ -23,6 +24,7 @@ class BookingPrice:
     add_on_charges_cad: tuple[tuple[str, Decimal], ...]
     subtotal_cad: Decimal
     platform_fee_cad: Decimal
+    tax_cad: Decimal
     total_cad: Decimal
 
 
@@ -45,7 +47,9 @@ def calculate_booking_price(
     chef_price = chef_price.quantize(CENT, rounding=ROUND_HALF_UP)
     subtotal = sum(add_on_charges.values(), chef_price)
     fee = (subtotal * PLATFORM_FEE_RATE).quantize(CENT, rounding=ROUND_HALF_UP)
-    return BookingPrice(chef_price, tuple(add_on_charges.items()), subtotal, fee, subtotal + fee)
+    pre_tax_total = subtotal + fee
+    tax = (pre_tax_total * TAX_RATE).quantize(CENT, rounding=ROUND_HALF_UP)
+    return BookingPrice(chef_price, tuple(add_on_charges.items()), subtotal, fee, tax, pre_tax_total + tax)
 
 
 def serialize_add_on_charges(price: BookingPrice) -> list[dict[str, str]]:

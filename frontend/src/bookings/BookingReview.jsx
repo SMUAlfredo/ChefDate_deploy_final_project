@@ -50,6 +50,7 @@ function BookingQuote({ hasChef, addOns, result }) {
     ...quote.add_on_charges.map(({ slug, price_cad: price }) => [addOnNames.get(slug), amount(price)]),
     ['Subtotal', amount(quote.subtotal_cad)],
     ['15% platform fee', amount(quote.platform_fee_cad)],
+    ['14% tax', amount(quote.tax_cad)],
     ['Estimated total', amount(quote.total_cad)],
   ];
 

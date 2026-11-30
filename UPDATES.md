@@ -2,6 +2,12 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-11-30 · US-07 and US-08 Add tax to the booking review and simulated payment
+
+- Updated `backend/bookings/pricing.py`, `quote_views.py` and `frontend/src/bookings/BookingReview.jsx` to apply 14% tax to the subtotal plus the platform fee, round it to cents, and show it before the estimated total. The existing snapshot and simulated payment store the new total. Earlier amounts are preserved. The change requires no migration.
+- Updated the pricing, quote, booking snapshot and simulated-payment assertions in `backend/bookings/`. All 52 Django tests passed and the migration dry run reported no changes. An isolated npm install and Vite build passed. Chrome on in-memory SQLite verified CAD 50.15 tax and a CAD 408.38 estimate for six guests with both add-ons, then saved one simulated payment for CAD 408.38. Neon was untouched.
+- Updated the local English Word guide with the calculation and a final handoff for account creation, sign-in, profile editing, customer booking status and staff-only confirmation. Verified 13 linked sections and 64 source excerpts. Those account and staff pages remain for the team to implement.
+
 ## 2026-11-30 · Review checkout and validate booking acknowledgements
 
 - Reviewed the frontend checkout, Django request validation, CSRF, quote calculation, atomic persistence, catalog reads and Admin permissions. Simplified submission wiring in `frontend/src/bookings/BookingForm.jsx` and required a positive safe integer booking ID before displaying success in `bookingApi.js`. Updated `CONTRIBUTING.md` to use the current application on `main`.

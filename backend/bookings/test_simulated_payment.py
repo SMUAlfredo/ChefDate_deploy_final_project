@@ -53,12 +53,12 @@ class SimulatedPaymentTests(TestCase):
         booking = Booking.objects.get()
         self.assertEqual(response.json(), {'id': booking.pk})
         self.assertEqual(booking.status, BookingStatus.PENDING)
-        self.assertEqual(booking.price_snapshot.total_cad, Decimal('339.25'))
+        self.assertEqual(booking.price_snapshot.total_cad, Decimal('386.75'))
         self.assertEqual(booking.price_snapshot.add_on_charges, [
             {'slug': 'cleaning', 'price_cad': '50.00'},
             {'slug': 'waitstaff', 'price_cad': '80.00'},
         ])
-        self.assertEqual(booking.simulated_payment.amount_cad, Decimal('339.25'))
+        self.assertEqual(booking.simulated_payment.amount_cad, Decimal('386.75'))
         self.assertEqual(booking.simulated_payment.outcome, SimulatedPayment.Outcome.SUCCEEDED)
 
     def test_omitted_or_false_flag_preserves_booking_creation(self):
@@ -73,7 +73,7 @@ class SimulatedPaymentTests(TestCase):
         priced_response = self.post_booking(simulate_payment=False, preferred_chef_slug=self.chef.slug)
         self.assertEqual(priced_response.status_code, 201)
         priced_booking = Booking.objects.get(pk=priced_response.json()['id'])
-        self.assertEqual(priced_booking.price_snapshot.total_cad, Decimal('189.75'))
+        self.assertEqual(priced_booking.price_snapshot.total_cad, Decimal('216.32'))
         self.assertFalse(SimulatedPayment.objects.exists())
 
     def test_rejects_non_boolean_simulation_flags(self):
@@ -101,7 +101,7 @@ class SimulatedPaymentTests(TestCase):
         self.assert_no_booking_writes()
 
     def test_rejects_card_fields_and_client_totals_without_echoing_values(self):
-        for field in ('card_number', 'expiry', 'cvv', 'total_cad'):
+        for field in ('card_number', 'expiry', 'cvv', 'tax_cad', 'total_cad'):
             with self.subTest(field=field):
                 response = self.post_booking(
                     simulate_payment=True, preferred_chef_slug=self.chef.slug, **{field: 'sample value'},
