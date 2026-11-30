@@ -2,14 +2,18 @@ from django.db import transaction
 
 from .models import BookingPriceSnapshot, SimulatedPayment
 from .pricing import serialize_add_on_charges
+from .status_access import new_booking_code
 
 
 @transaction.atomic
-def save_booking(form, price, *, simulate_payment=False):
+def save_booking(form, price, *, owner=None, simulate_payment=False):
     if simulate_payment and price is None:
         raise ValueError('A server price is required to simulate payment.')
 
-    booking = form.save()
+    booking = form.save(commit=False)
+    booking_code, booking.booking_code_digest = new_booking_code()
+    booking.owner = owner
+    booking.save()
     if price is not None:
         BookingPriceSnapshot.objects.create(
             booking=booking,
@@ -25,4 +29,4 @@ def save_booking(form, price, *, simulate_payment=False):
             amount_cad=price.total_cad,
             outcome=SimulatedPayment.Outcome.SUCCEEDED,
         )
-    return booking
+    return booking, booking_code

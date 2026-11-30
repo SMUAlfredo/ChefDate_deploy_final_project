@@ -2,6 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { BookingAddOns, useBookingAddOnCatalog, useBookingAddOnDraft } from './BookingAddOns.jsx';
 import { BookingFields } from './BookingFields.jsx';
 import { BookingReview } from './BookingReview.jsx';
+import { bookingStatusHref } from './BookingStatus.jsx';
 import { createBooking } from './bookingApi.js';
 
 export function BookingForm({ hidden, preferredCuisine, preferredChef, onBrowseCuisines, onClearCuisine }) {
@@ -83,7 +84,7 @@ export function BookingForm({ hidden, preferredCuisine, preferredChef, onBrowseC
         return;
       }
 
-      setFeedback({ type: 'success', id: result.id });
+      setFeedback({ type: 'success', id: result.id, bookingCode: result.bookingCode });
       formRef.current.reset();
       addOnDraft.reset();
       setNeedsCuisine(false);
@@ -117,6 +118,10 @@ export function BookingForm({ hidden, preferredCuisine, preferredChef, onBrowseC
             <p>Booking ID: {feedback.id}</p>
             <p>Status: Pending</p>
             <p>Simulated payment recorded. No payment was charged.</p>
+            {feedback.bookingCode && (
+              <p>Booking code: <strong>{feedback.bookingCode}</strong>. Save this private code to check your status as a guest.</p>
+            )}
+            <p><a href={bookingStatusHref}>Check booking status</a></p>
           </div>
         )}
         {feedback?.type === 'error' && (!fields || hasFieldErrors) && (

@@ -2,6 +2,19 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-11-30 · Apply booking-code migration to Neon development
+
+- Matched the configured PostgreSQL endpoint to the previously verified Neon `development` branch and `neondb`, confirmed TLS verification and migration-role permissions, and found only `bookings.0005_booking_code_and_owner` pending. The migration file was unchanged.
+- Applied `0005` in one transaction. Verified the nullable booking-code digest and owner columns, the unique digest constraint, the account foreign key, and all six existing reservation rows. After commit, the migration plan was empty. Read-only Django checks verified catalog access and rejection of unauthorized status reads and invalid codes. No test booking was written to Neon.
+- All 55 Django tests passed in memory and model state matched the migrations. Public hosting and any distinct deployment database still require separate verification.
+
+## 2026-11-30 · Add booking status by private code or account
+
+- Updated `backend/bookings/models.py`, `booking_persistence.py`, `views.py` and migration `0005_booking_code_and_owner.py` to generate a private code, store its unique digest, and save an authenticated Django account as the owner. The numeric booking ID stays in the existing response body and the code is returned once in a response header.
+- Added `status_access.py`, `status_views.py`, `urls.py` wiring and `test_status.py`. A CSRF-protected guest lookup returns an allowlisted record for the code. The account endpoint filters by the authenticated owner. Both paths exclude contact details, street address and allergy notes, and send no-store responses.
+- Added the status page and connected `frontend/src/App.jsx`, `SiteHeader.jsx`, `bookings/BookingStatus.jsx`, `BookingForm.jsx` and `bookingApi.js`. Updated the local English Word guide with account integration and migration notes. The login and staff pages remain separate work.
+- Passed 55 Django tests on in-memory SQLite and the migration consistency check. Migration 0005 forward, reverse and reapply preserved an existing synthetic booking. The locked npm install, build and Chrome checks passed for guest code lookup, Pending and Confirmed, and automatic authenticated lookup. No Neon schema change or data write was made. Existing reservations have no retroactive code or owner.
+
 ## 2026-11-30 · US-07 and US-08 Add tax to the booking review and simulated payment
 
 - Updated `backend/bookings/pricing.py`, `quote_views.py` and `frontend/src/bookings/BookingReview.jsx` to apply 14% tax to the subtotal plus the platform fee, round it to cents, and show it before the estimated total. The existing snapshot and simulated payment store the new total. Earlier amounts are preserved. The change requires no migration.

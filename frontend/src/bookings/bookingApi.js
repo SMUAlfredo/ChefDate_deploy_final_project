@@ -33,6 +33,21 @@ export async function createBooking(payload) {
 
   const { id } = await response.json();
   if (!Number.isSafeInteger(id) || id < 1) throw new Error('Booking acknowledgement is missing a valid ID');
-  return { id };
+  return { id, bookingCode: response.headers.get('X-Booking-Code') };
+}
+
+export async function getAccountBookingStatus(signal) {
+  const response = await fetch('/api/bookings/status/', { credentials: 'same-origin', signal });
+  if (response.status === 401) return null;
+  if (!response.ok) throw new Error('Could not load booking status');
+  const { bookings } = await response.json();
+  return bookings;
+}
+
+export async function lookupBookingStatus(code, signal) {
+  const response = await postBookingJson('/api/bookings/status/lookup/', { code }, signal);
+  if (response.status === 404) return null;
+  if (!response.ok) throw new Error('Could not look up booking status');
+  return response.json();
 }
 // VA

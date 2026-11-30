@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.core.validators import MinValueValidator
 from django.db import models
 
@@ -8,6 +9,15 @@ class BookingStatus(models.TextChoices):
 
 
 class Booking(models.Model):
+    owner = models.ForeignKey(
+        settings.AUTH_USER_MODEL,
+        on_delete=models.SET_NULL,
+        related_name='chefdate_bookings',
+        null=True,
+        blank=True,
+        editable=False,
+    )
+    booking_code_digest = models.CharField(max_length=64, unique=True, null=True, editable=False)
     customer_name = models.CharField(max_length=150)
     customer_email = models.EmailField()
     customer_phone = models.CharField(max_length=32)

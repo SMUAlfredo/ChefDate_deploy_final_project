@@ -19,6 +19,7 @@ def booking_csrf_token(request):
 
 
 @require_POST
+@never_cache
 def create_booking(request):
     data = read_json_object(request)
     if isinstance(data, JsonResponse):
@@ -53,6 +54,9 @@ def create_booking(request):
     except ValueError:
         return JsonResponse({'errors': {'add_on_slugs': ['invalid_selection']}}, status=400)
 
-    booking = save_booking(form, price, simulate_payment=simulate_payment)
-    return JsonResponse({'id': booking.pk}, status=201)
+    owner = request.user if request.user.is_authenticated else None
+    booking, booking_code = save_booking(form, price, owner=owner, simulate_payment=simulate_payment)
+    response = JsonResponse({'id': booking.pk}, status=201)
+    response['X-Booking-Code'] = booking_code
+    return response
 # VA
