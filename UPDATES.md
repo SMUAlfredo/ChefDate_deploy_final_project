@@ -2,6 +2,12 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-11-30 · Prepare the private ChefDate technical guide
+
+- Created the local, editable `ChefDate - Guia tecnica.docx` with the backend file inventory, database relationships, migration and catalog setup, Neon connection settings with placeholders, and the React booking flow.
+- Reviewed the guide against source and the recorded Neon development result. Validated all six Word package XML parts, the eight sections, and the absence of live credential values and test code in the guide. No application source or database changes were made. Word rendering and public hosting were not verified in this task.
+- Published the pending Neon verification history on `feature/simulated-payment` and matched its remote head to `e11bceb`. The private guide stays local. Public deployment verification remains pending.
+
 ## 2026-11-26 · Verify the Neon development booking smoke test
 
 - Matched Django's PostgreSQL endpoint to the confirmed ChefDate `development` branch in Neon Console. Applied the five reviewed migrations to `neondb` in one transaction and verified that the applied history was consistent and the migration plan was empty.
