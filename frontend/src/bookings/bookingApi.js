@@ -32,6 +32,7 @@ export async function createBooking(payload) {
   if (response.status !== 201) throw new Error('Could not submit request');
 
   const { id } = await response.json();
+  if (!Number.isSafeInteger(id) || id < 1) throw new Error('Booking acknowledgement is missing a valid ID');
   return { id };
 }
 // VA

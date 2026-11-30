@@ -7,13 +7,11 @@ These instructions use PowerShell on Windows. You need Git, access to the privat
 Sign in to GitHub with the account that has repository access. Run these commands from the folder where you keep your projects.
 
 ```powershell
-git clone --branch refactor/chefdate-structure https://github.com/SMUAlfredo/ChefDate_deploy_final_project.git
+git clone --branch main https://github.com/SMUAlfredo/ChefDate_deploy_final_project.git
 Set-Location .\ChefDate_deploy_final_project
 ```
 
 If you cloned before the Git history cleanup, use a fresh clone and keep the older checkout until you have recovered any local work. Open the new checkout in your editor. The Django entry point is `backend/manage.py`.
-
-To verify the combined launcher before it is merged, use `fix/local-booking-startup` in place of `refactor/chefdate-structure` in the clone command. For an existing checkout, fetch the remote branch before switching to it.
 
 ## 2. Set up the backend
 

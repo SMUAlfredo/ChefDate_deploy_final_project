@@ -2,6 +2,12 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-11-30 · Review checkout and validate booking acknowledgements
+
+- Reviewed the frontend checkout, Django request validation, CSRF, quote calculation, atomic persistence, catalog reads and Admin permissions. Simplified submission wiring in `frontend/src/bookings/BookingForm.jsx` and required a positive safe integer booking ID before displaying success in `bookingApi.js`. Updated `CONTRIBUTING.md` to use the current application on `main`.
+- All 52 Django tests passed in memory. The locked npm install and Vite build passed in an isolated copy. Chrome at 375 pixels verified that a malformed HTTP 201 preserves the draft without retrying, and that a valid simulated checkout saves exactly one Pending booking and matching payment. No Neon writes were made.
+- Django's deployment check under isolated development settings reported six warnings covering HTTPS, HSTS, secure cookies, debug and allowed hosts. Public deployment settings and verification remain pending.
+
 ## 2026-11-30 · US-05 and US-08 Submit bookings through simulated payment
 
 - Updated `frontend/src/bookings/BookingForm.jsx` so the only form submission action opens Review booking, including when the user presses Enter. Updated `BookingReview.jsx` and `bookingReview.css` so the review offers only Back and Simulate payment.

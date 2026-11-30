@@ -68,10 +68,10 @@ export function BookingForm({ hidden, preferredCuisine, preferredChef, onBrowseC
     requestAnimationFrame(() => reviewButtonRef.current?.focus());
   }
 
-  async function submitWithSimulatedPayment(form, payload) {
-    if (submissionInProgress.current) return;
-    if (!payload.preferred_chef_slug) return;
+  async function submitWithSimulatedPayment() {
+    if (submissionInProgress.current || !review?.payload.preferred_chef_slug) return;
 
+    const { payload } = review;
     submissionInProgress.current = true;
     setSubmitting(true);
     setFeedback(null);
@@ -84,7 +84,7 @@ export function BookingForm({ hidden, preferredCuisine, preferredChef, onBrowseC
       }
 
       setFeedback({ type: 'success', id: result.id });
-      form.reset();
+      formRef.current.reset();
       addOnDraft.reset();
       setNeedsCuisine(false);
       onClearCuisine();
@@ -162,7 +162,7 @@ export function BookingForm({ hidden, preferredCuisine, preferredChef, onBrowseC
           addOnQuantityNote={addOnQuantityNote}
           submitting={submitting}
           onEdit={editBooking}
-          onSimulatePayment={() => submitWithSimulatedPayment(formRef.current, review.payload)}
+          onSimulatePayment={submitWithSimulatedPayment}
         />
       )}
     </main>
