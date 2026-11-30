@@ -2,6 +2,11 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-11-30 · Restore the Profile navigation placeholder
+
+- Restored the Profile placeholder in `frontend/src/SiteHeader.jsx` and its styles in `frontend/src/styles.css` as the team's future integration point. The booking quote, receipt and status changes were unaffected. Profile pages and authentication remain separate work.
+- Passed the locked npm install and Vite build in an isolated copy. Verified that the resulting JavaScript and CSS include the restored placeholder and styles.
+
 ## 2026-11-30 · Restore current booking tax, receipt and status in local development
 
 - Found that the running Django process predated the tax and booking-code changes. It returned a CAD 358.23 untaxed quote and HTTP 404 for the status route. Restarted local Django with reload enabled and relaunched Vite. Through the active Neon-backed application, verified CAD 50.15 tax, CAD 408.38 total, and the expected guest HTTP 401. No booking was written to Neon.

@@ -34,6 +34,9 @@ body { margin: 0; }
   list-style: none;
 }
 
+.site-nav li { color: #4e6158; }
+.site-nav small { display: block; }
+
 .site-nav a {
   display: inline-block;
   padding: .35rem .65rem;
