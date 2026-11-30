@@ -2,6 +2,20 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-11-26 · Verify the Neon development booking smoke test
+
+- Matched Django's PostgreSQL endpoint to the confirmed ChefDate `development` branch in Neon Console. Applied the five reviewed migrations to `neondb` in one transaction and verified that the applied history was consistent and the migration plan was empty.
+- Seeded six demo cuisines and 18 chefs and imported six cuisine JPEGs in one transaction. Verified the expected catalog prices and that the stored photos matched the source files.
+- Verified in local Chrome that Simulate payment returned HTTP 201 and booking ID `6` for the only smoke-test booking. The saved booking was Pending, with `demo-neha-sen`, Cleaning, Waitstaff, a CAD 339.25 snapshot, and a successful simulated payment for CAD 339.25. The booking remains in place for later cleanup.
+- The initial browser attempt left no booking. Verified the database before retrying and removed all temporary runtime permissions and logins used for the smoke test. The 52-test Django suite ran separately on in-memory SQLite.
+
+## 2026-11-26 · Check the existing Neon database before the smoke test
+
+- Confirmed that Django loads the existing Neon PostgreSQL configuration from `backend/.env` with no shell override and requires TLS server verification. `SELECT 1`, `showmigrations`, and `migrate --plan` ran on `neondb` with read-only transactions. The migration graph had no conflicts, and applied dependencies were consistent.
+- The live plan lists, in order, `catalog.0001_initial_catalog`, `bookings.0002_preferred_chef`, `bookings.0003_booking_price_snapshot`, `bookings.0004_simulated_payment`, and `catalog.0003_cuisine_photo`. Console target verification, schema changes, catalog validation, and the single smoke booking are pending.
+- Compared the Neon Console screenshot to Django's effective settings. The `production` branch screenshot shows the same database name but a different compute hostname. The write target remains unverified.
+- All 52 Django tests passed using `config.settings_test` on in-memory SQLite. The isolated React build passed with `npm ci --offline` and `npm run build`.
+
 ## 2026-11-26 · US-08 simulated payment in booking review
 
 - Updated `frontend/src/bookings/BookingReview.jsx` and `bookingReview.css` to show the current Django estimate beside Simulate payment. The action requires a chef and a successful quote for the current draft. Ordinary booking stays available when its selections are valid.
