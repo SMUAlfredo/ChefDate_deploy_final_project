@@ -15,14 +15,14 @@ from .pricing import GuestCountPricingError, calculate_booking_price
 @require_GET
 @never_cache
 def booking_csrf_token(request):
-    """Give the same-origin frontend a CSRF token for its protected requests."""
+    # Give the same-origin frontend a CSRF token for its protected requests.
     return JsonResponse({'csrfToken': get_token(request)})
 
 
 @require_POST
 @never_cache
 def create_booking(request):
-    """Validate checkout and return the booking ID and private code after saving."""
+    # Validate checkout and return the booking ID and private code after saving.
     data = read_json_object(request)
     if isinstance(data, JsonResponse):
         return data

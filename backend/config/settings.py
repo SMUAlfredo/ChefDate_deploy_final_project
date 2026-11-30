@@ -11,7 +11,7 @@ from .settings_base import *
 
 
 def _database_config():
-    """Select local SQLite or parse the configured PostgreSQL URL with verified TLS."""
+    # Select local SQLite or parse the configured PostgreSQL URL with verified TLS.
     database_url = os.environ.get('DATABASE_URL')
     if database_url is None:
         database_url = dotenv_values(BASE_DIR / '.env', interpolate=False).get('DATABASE_URL')

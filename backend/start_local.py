@@ -8,7 +8,7 @@ from manage import main
 
 
 def stop_when_launcher_exits():
-    """Interrupt Django when the local launcher's control pipe closes."""
+    # Interrupt Django when the local launcher's control pipe closes.
     sys.stdin.buffer.read()
     interrupt_main()
 

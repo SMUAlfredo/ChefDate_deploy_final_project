@@ -4,11 +4,13 @@ from django.db import models
 
 
 class BookingStatus(models.TextChoices):
+    # Defines the reservation states stored by Django and shown to customers.
     PENDING = 'pending', 'Pending'
     CONFIRMED = 'confirmed', 'Confirmed'
 
 
 class Booking(models.Model):
+    # Stores the reservation details, status, optional account owner, and guest lookup code digest.
     owner = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.SET_NULL,
@@ -41,6 +43,7 @@ class Booking(models.Model):
     )
 
     class Meta:
+        # Enforces the minimum guest count and valid booking statuses in the database.
         constraints = [
             models.CheckConstraint(
                 condition=models.Q(guest_count__gte=1),
@@ -53,11 +56,12 @@ class Booking(models.Model):
         ]
 
     def __str__(self):
-        """Identify the booking without displaying customer contact information."""
+        # Identify the booking without displaying customer contact information.
         return f'Booking #{self.pk}' if self.pk else 'New booking'
 
 
 class BookingPriceSnapshot(models.Model):
+    # Preserves the charges and total recorded when a booking is created.
     booking = models.OneToOneField(Booking, on_delete=models.CASCADE, related_name='price_snapshot')
     chef_price_cad = models.DecimalField(max_digits=10, decimal_places=2)
     add_on_charges = models.JSONField(default=list)
@@ -67,7 +71,9 @@ class BookingPriceSnapshot(models.Model):
 
 
 class SimulatedPayment(models.Model):
+    # Records one simulated checkout amount and outcome per booking.
     class Outcome(models.TextChoices):
+        # Defines the checkout outcomes accepted by the simulated payment model.
         SUCCEEDED = 'succeeded', 'Succeeded'
 
     booking = models.OneToOneField(

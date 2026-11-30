@@ -4,6 +4,7 @@ from decimal import Decimal
 
 @dataclass(frozen=True)
 class AddOn:
+    # Represents a fixed-price catalog extra with a display name and CAD amount.
     name: str
     price_cad: Decimal
 

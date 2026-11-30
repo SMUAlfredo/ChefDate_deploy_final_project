@@ -7,7 +7,7 @@ from .status_access import new_booking_code
 
 @transaction.atomic
 def save_booking(form, price, *, owner=None, simulate_payment=False):
-    """Atomically save the booking, its private-code digest, and applicable price and payment records."""
+    # Atomically save the booking, its private-code digest, and applicable price and payment records.
     if simulate_payment and price is None:
         raise ValueError('A server price is required to simulate payment.')
 

@@ -11,7 +11,7 @@ MAX_JPEG_BYTES = 5 * 1024 * 1024
 
 
 def read_jpeg(path):
-    """Read a bounded file and check the JPEG markers before storing it."""
+    # Read a bounded file and check the JPEG markers before storing it.
     try:
         with path.open('rb') as file:
             jpeg = file.read(MAX_JPEG_BYTES + 1)
@@ -24,14 +24,15 @@ def read_jpeg(path):
 
 
 class Command(BaseCommand):
+    # Defines the Django command for loading local JPEGs into the cuisine photo table.
     help = 'Load the six demo JPEGs into the catalog photo table.'
 
     def add_arguments(self, parser):
-        """Accept the directory containing the slug-named cuisine images."""
+        # Accept the directory containing the slug-named cuisine images.
         parser.add_argument('directory', type=Path, help='Directory containing the slug-named JPEG files.')
 
     def handle(self, *args, directory, **options):
-        """Load all cuisine photos atomically while preserving matching records."""
+        # Load all cuisine photos atomically while preserving matching records.
         photos = {slug: read_jpeg(directory / f'{slug}.jpg') for slug in CUISINE_SLUGS}
         created_count = 0
 

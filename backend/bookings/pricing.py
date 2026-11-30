@@ -15,11 +15,13 @@ MAX_CHEF_PRICE = Decimal('99999999.99')
 
 
 class GuestCountPricingError(ValueError):
+    # Signals that the chef price adjusted for guest count exceeds the amount that can be stored.
     pass
 
 
 @dataclass(frozen=True)
 class BookingPrice:
+    # Carries the immutable CAD price breakdown returned by the server calculation.
     chef_price_cad: Decimal
     add_on_charges_cad: tuple[tuple[str, Decimal], ...]
     subtotal_cad: Decimal
@@ -31,7 +33,7 @@ class BookingPrice:
 def calculate_booking_price(
     chef: Chef, add_on_slugs: Iterable[str], guest_count: int = BASE_GUEST_COUNT,
 ) -> BookingPrice:
-    """Calculate the CAD guest adjustment, one charge per add-on, platform fee, and tax."""
+    # Calculate the CAD guest adjustment, one charge per add-on, platform fee, and tax.
     add_on_charges = {}
     for slug in add_on_slugs:
         if not isinstance(slug, str) or slug not in ADD_ONS:
@@ -53,7 +55,7 @@ def calculate_booking_price(
 
 
 def serialize_add_on_charges(price: BookingPrice) -> list[dict[str, str]]:
-    """Format the selected service charges for JSON responses and stored snapshots."""
+    # Format the selected service charges for JSON responses and stored snapshots.
     return [
         {'slug': slug, 'price_cad': format(amount, '.2f')}
         for slug, amount in price.add_on_charges_cad

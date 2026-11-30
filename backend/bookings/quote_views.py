@@ -10,7 +10,7 @@ from .quote_forms import QuoteForm
 
 @require_POST
 def quote_booking(request):
-    """Return a server-calculated price breakdown without creating a booking."""
+    # Return a server-calculated price breakdown without creating a booking.
     data = read_json_object(request)
     if isinstance(data, JsonResponse):
         return data

@@ -9,7 +9,7 @@ MAX_BOOKING_BODY_BYTES = 32 * 1024
 
 
 def read_json_object(request):
-    """Read a size-limited JSON object or return a public error response."""
+    # Read a size-limited JSON object or return a public error response.
     if request.content_type != 'application/json':
         return JsonResponse({'error': 'expected_json'}, status=400)
 

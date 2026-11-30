@@ -2,6 +2,11 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-11-30 - Document backend functions and classes
+
+- Added visible Python comments to 36 operational functions and 28 classes across the booking, catalog, configuration, and startup modules. Replaced dated Django migration headers with comments explaining what each migration does.
+- All 55 Django tests passed on in-memory SQLite. The migration dry run reported no changes. The Python and migration logic is unchanged.
+
 ## 2026-11-30 · Document operational Python functions
 
 - Added or clarified function docstrings in 20 Python files under `backend/bookings/`, `backend/catalog/`, `backend/config/settings.py`, and `backend/start_local.py`. Confirmed all 36 operational functions are documented, including the existing management entry point. Test files and migrations were unchanged.

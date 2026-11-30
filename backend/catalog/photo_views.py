@@ -7,7 +7,7 @@ from .models import CuisinePhoto
 
 @require_GET
 def cuisine_photo(request, slug):
-    """Serve the catalog JPEG for the requested cuisine slug."""
+    # Serve the catalog JPEG for the requested cuisine slug.
     jpeg = get_object_or_404(
         CuisinePhoto.objects.values_list('jpeg', flat=True),
         cuisine__slug=slug,
