@@ -13,6 +13,8 @@ Set-Location .\ChefDate_deploy_final_project
 
 If you cloned before the Git history cleanup, use a fresh clone and keep the older checkout until you have recovered any local work. Open the new checkout in your editor. The Django entry point is `backend/manage.py`.
 
+To verify the combined launcher before it is merged, use `fix/local-booking-startup` in place of `refactor/chefdate-structure` in the clone command. For an existing checkout, fetch the remote branch before switching to it.
+
 ## 2. Set up the backend
 
 Install `uv` if PowerShell cannot find it. If it still isn't recognized after installation, reopen PowerShell and return to the repository root.
@@ -35,7 +37,9 @@ If `uv` cannot find a compatible interpreter, run `uv python install 3.14` and r
 
 ## 3. Configure a Neon development database
 
-In the Neon Console, select the ChefDate project and click **Connect**. Select your development branch, database, and role. Turn off **Connection pooling** and copy the complete direct connection URL. Use a development branch for local work and apply schema changes with the team's development migration role. [Neon connection guide](https://neon.com/docs/connect/connect-from-any-app#get-a-connection-string-from-the-neon-console)
+Ask the project owner for access to the approved ChefDate development branch, the database name, and an assigned runtime role. A GitHub invitation gives you repository access. Neon Console access and the PostgreSQL login are provisioned separately. If you do not have Console access, obtain the assigned connection value through the team's approved secret-sharing channel.
+
+In the Neon Console, select the ChefDate project and click **Connect**. Select your approved branch, compute, database, and role. Turn off **Connection pooling** to copy the direct URL used by this setup. Compare the endpoint privately with the approved branch because two branches can have the same database name. [Neon connection guide](https://neon.com/docs/connect/connect-from-any-app#get-a-connection-string-from-the-neon-console)
 
 From `backend/`, create `.env` from the tracked example if it doesn't exist, then open it in VS Code.
 
@@ -45,7 +49,7 @@ if (-not (Test-Path -LiteralPath .env)) {
 }
 ```
 
-Open `backend/.env` in your editor, set `DATABASE_URL`, and save the file. Replace the entire fictitious value below with the URL you copied. Keep the actual URL and credentials out of commits, pull requests, and shared logs.
+Open `backend/.env` in your editor, set `DATABASE_URL`, and save the file. Replace the entire placeholder value with the URL Neon generated, including its query parameters. Django enforces `sslmode=verify-full` and supplies the Certifi trust bundle. Keep the actual value in private backend configuration.
 
 ```dotenv
 DATABASE_URL=postgresql://example_user:example_password@example.invalid/example_db?sslmode=verify-full
@@ -58,33 +62,43 @@ git check-ignore -v -- .env
 git ls-files -- .env
 ```
 
-## 4. Verify PostgreSQL, migrate, and run Django
+## 4. Verify PostgreSQL and schema readiness
 
-From `backend/`, check the database engine and run `SELECT 1`. Expect `postgresql: SELECT 1 returned 1`. Stop if the check fails. Django falls back to SQLite when `DATABASE_URL` is absent.
-
-```powershell
-uv run python manage.py shell -c "from django.db import connection; assert connection.vendor == 'postgresql', 'Expected PostgreSQL'; cursor = connection.cursor(); cursor.execute('SELECT 1'); print(f'{connection.vendor}: SELECT 1 returned {cursor.fetchone()[0]}'); cursor.close()"
-```
-
-Confirm the URL points to your development branch before applying migrations. An `[X]` marks an applied migration.
+From `backend/`, verify the database engine, TLS mode, and a read-only query. The command prints a fixed success message without connection details. Stop if it fails. Django falls back to SQLite when `DATABASE_URL` is absent.
 
 ```powershell
-uv run python manage.py check
-uv run python manage.py migrate
-uv run python manage.py showmigrations
+$chefDateConnectionCheck = @'
+from django.db import connection
+
+assert connection.vendor == 'postgresql', 'Expected PostgreSQL. Check the backend configuration.'
+assert connection.settings_dict['OPTIONS']['sslmode'] == 'verify-full'
+with connection.cursor() as cursor:
+    cursor.execute('SELECT 1')
+    assert cursor.fetchone() == (1,)
+print('PostgreSQL reachability and configured TLS mode verified.')
+'@
+uv run --locked python manage.py shell --settings=config.settings --command $chefDateConnectionCheck
 ```
 
-Switch back to your development runtime credentials after applying migrations. If you need to test Django Admin and don't have an account on that branch, run `uv run python manage.py createsuperuser` from `backend/` and follow the interactive prompts.
+After confirming the branch in Neon, check the migration history. An `[X]` marks an applied migration. On a prepared development database, the plan should be empty. If it is not, coordinate with the database owner. Apply migrations only to a separately approved target with the team's migration role, then return to the runtime credential.
 
 ```powershell
-uv run python manage.py runserver 127.0.0.1:8000
+uv run --locked python manage.py showmigrations --settings=config.settings
+uv run --locked python manage.py migrate --plan --settings=config.settings
 ```
-
-Open [Django Admin](http://127.0.0.1:8000/admin/) and sign in with your development account. Use synthetic data when testing. Press `Ctrl+C` to stop the server.
 
 ## 5. Start the booking frontend
 
-Keep Django running on port 8000. From `frontend/` in a second PowerShell terminal, run `npm ci` and `npm run dev:frontend`. To start and stop both services together, use [the combined startup command](README.md#start-the-frontend) after stopping the separate Django process. Open the booking form on port 5173 and submit a synthetic request. Check that the confirmation shows a booking ID and that the request appears as Pending in Django Admin.
+From `frontend/`, use the combined command after stopping any separately started Django and Vite processes. Django uses the credentials from the backend configuration. Vite starts after the catalog API responds.
+
+```powershell
+npm.cmd ci
+npm.cmd run dev
+```
+
+Open the [booking form](http://127.0.0.1:5173/) and the [catalog through Vite](http://127.0.0.1:5173/api/catalog/). Check that the expected cuisines and chefs are available. If Django is already managed separately on port 8000, use `npm.cmd run dev:frontend`. Stop the combined command with Ctrl+C.
+
+For a booking write, use synthetic details on an isolated or explicitly authorized development database. Confirm the form returns a booking ID and status Pending. If your role includes booking review, check the same ID in [Django Admin](http://127.0.0.1:8000/admin/) with your assigned staff account. Report the repository branch, the development environment, and the checks you ran to confirm your setup for REQ-07. Share status and counts without credentials or contact details.
 
 ## 6. Open your first pull request
 

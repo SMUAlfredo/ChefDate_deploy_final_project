@@ -2,6 +2,12 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-11-30 · Document Neon onboarding for collaborators
+
+- Updated `CONTRIBUTING.md` with Neon access and role selection, private configuration, a read-only connection check, migration-plan review, combined startup, and REQ-07 confirmation steps. The published checklist uses placeholders.
+- Ran the documented PostgreSQL reachability check and verified an empty migration plan against the configured Neon development database. No schema or data was changed. Collaborator confirmations remain pending until each person reports their own result.
+- Expanded the private English Word guide with 12 linked sections, 60 source excerpts checked against Git, a walkthrough of the local launcher, and the verified Neon connection command. Validated the Word package and kept it local. Word rendering was not checked.
+
 ## 2026-11-30 · Start Django with the local booking frontend
 
 - Found that the running Vite server returned HTTP 502 because Django was absent on port 8000. Read-only checks of the configured Neon database found six cuisines, 18 chefs, six photos, and the booking and sequence privileges required for inserts.
