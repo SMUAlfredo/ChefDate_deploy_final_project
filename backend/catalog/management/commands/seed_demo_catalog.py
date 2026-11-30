@@ -42,6 +42,7 @@ DEMO_CATALOG = (
 
 
 def _get_or_create_demo_record(model, slug, **fields):
+    """Reuse an identical demo record or reject a conflicting slug."""
     record, created = model.objects.get_or_create(slug=slug, defaults=fields)
     if not created and any(getattr(record, field) != value for field, value in fields.items()):
         raise CommandError(f'Demo {model._meta.verbose_name} slug conflict: {slug}.')
@@ -52,6 +53,7 @@ class Command(BaseCommand):
     help = 'Seed the demo catalog with six cuisines and eighteen fictional chefs.'
 
     def handle(self, *args, **options):
+        """Seed the fictional cuisine and chef catalog in a single transaction."""
         cuisines_created = 0
         chefs_created = 0
 

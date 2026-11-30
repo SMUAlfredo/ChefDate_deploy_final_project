@@ -31,7 +31,7 @@ class BookingPrice:
 def calculate_booking_price(
     chef: Chef, add_on_slugs: Iterable[str], guest_count: int = BASE_GUEST_COUNT,
 ) -> BookingPrice:
-    """Price a booking in CAD. Each selected add-on is charged once."""
+    """Calculate the CAD guest adjustment, one charge per add-on, platform fee, and tax."""
     add_on_charges = {}
     for slug in add_on_slugs:
         if not isinstance(slug, str) or slug not in ADD_ONS:
@@ -53,6 +53,7 @@ def calculate_booking_price(
 
 
 def serialize_add_on_charges(price: BookingPrice) -> list[dict[str, str]]:
+    """Format the selected service charges for JSON responses and stored snapshots."""
     return [
         {'slug': slug, 'price_cad': format(amount, '.2f')}
         for slug, amount in price.add_on_charges_cad

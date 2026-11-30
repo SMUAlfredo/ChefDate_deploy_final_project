@@ -10,14 +10,17 @@ class QuoteForm(forms.Form):
     guest_count = forms.IntegerField(required=False, min_value=1)
 
     def clean_preferred_chef_slug(self):
+        """Require a JSON string for the validated chef identifier."""
         if not isinstance(self.data['preferred_chef_slug'], str):
             raise forms.ValidationError('Enter a chef slug.', code='invalid_type')
         return self.cleaned_data['preferred_chef_slug']
 
     def clean_add_on_slugs(self):
+        """Apply the same add-on input rules as booking creation."""
         return read_add_on_slugs(self.data)
 
     def clean_guest_count(self):
+        """Use the base guest count when omitted and require an integer when supplied."""
         if 'guest_count' not in self.data:
             return BASE_GUEST_COUNT
         if type(self.data['guest_count']) is not int:

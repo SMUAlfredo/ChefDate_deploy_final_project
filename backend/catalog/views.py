@@ -7,6 +7,7 @@ from .models import Chef, Cuisine
 
 @require_GET
 def list_catalog(request):
+    """Return the public cuisine catalog and its prefetched chef records."""
     cuisines = Cuisine.objects.order_by('slug').prefetch_related(
         Prefetch('chef_set', queryset=Chef.objects.order_by('slug')),
     )

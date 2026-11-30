@@ -2,6 +2,11 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-11-30 · Document operational Python functions
+
+- Added or clarified function docstrings in 20 Python files under `backend/bookings/`, `backend/catalog/`, `backend/config/settings.py`, and `backend/start_local.py`. Confirmed all 36 operational functions are documented, including the existing management entry point. Test files and migrations were unchanged.
+- Compared Python syntax trees with function docstrings removed to verify the changes are documentation-only. All 55 Django tests passed on in-memory SQLite and the migration dry run reported no changes.
+
 ## 2026-11-30 · Restore the Profile navigation placeholder
 
 - Restored the Profile placeholder in `frontend/src/SiteHeader.jsx` and its styles in `frontend/src/styles.css` as the team's future integration point. The booking quote, receipt and status changes were unaffected. Profile pages and authentication remain separate work.

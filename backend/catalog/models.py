@@ -6,6 +6,7 @@ class Cuisine(models.Model):
     slug = models.SlugField(unique=True)
 
     def __str__(self):
+        """Use the cuisine name as its human-readable label."""
         return self.name
 
 
@@ -33,6 +34,7 @@ class Chef(models.Model):
         ]
 
     def __str__(self):
+        """Use the chef name as its human-readable label."""
         return self.name
 
 

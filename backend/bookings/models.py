@@ -53,6 +53,7 @@ class Booking(models.Model):
         ]
 
     def __str__(self):
+        """Identify the booking without displaying customer contact information."""
         return f'Booking #{self.pk}' if self.pk else 'New booking'
 
 
