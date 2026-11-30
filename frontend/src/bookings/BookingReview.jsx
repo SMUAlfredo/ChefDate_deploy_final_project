@@ -38,7 +38,7 @@ function useBookingQuote(payload) {
 }
 
 function BookingQuote({ hasChef, addOns, result }) {
-  if (!hasChef) return addOns.length ? null : <p>Select a chef to see a quote.</p>;
+  if (!hasChef) return <p>Go back and choose a chef to get a quote and simulate payment.</p>;
   if (result?.unavailable) return <p className="feedback feedback--error" role="alert">The quote is unavailable. Edit your booking to try again.</p>;
   const quote = result?.quote;
   if (!quote) return <p role="status">Loading quote…</p>;
@@ -61,14 +61,13 @@ function BookingQuote({ hasChef, addOns, result }) {
 }
 
 export function BookingReview({
-  draft, addOnQuantityNote, submissionBlockReason, submitting, onEdit, onRequest, onSimulatePayment,
+  draft, addOnQuantityNote, submitting, onEdit, onSimulatePayment,
 }) {
   const heading = useRef(null);
   const { payload, addOns, chefName } = draft;
   const quoteResult = useBookingQuote(payload);
-  const quote = quoteResult?.quote;
   const hasChef = Boolean(payload.preferred_chef_slug);
-  const submissionDisabled = submitting || Boolean(submissionBlockReason);
+  const quote = quoteResult?.quote;
 
   useEffect(() => heading.current.focus(), []);
 
@@ -101,16 +100,9 @@ export function BookingReview({
         </section>
         <BookingQuote hasChef={hasChef} addOns={addOns} result={quoteResult} />
         {addOnQuantityNote && <p className="field-hint">{addOnQuantityNote}</p>}
-        {submissionBlockReason && <p className="field-hint">{submissionBlockReason}</p>}
         <div className="booking-actions">
-          <button type="button" className="booking-action-secondary" onClick={onEdit} disabled={submitting}>Edit booking</button>
-          <button type="button" onClick={onRequest} disabled={submissionDisabled}>Request booking</button>
-        </div>
-        <div className="booking-actions booking-simulation">
-          <button type="button" onClick={onSimulatePayment} disabled={submissionDisabled || !hasChef || !quote}>
-            Simulate payment
-          </button>
-          {quote && <p className="field-hint">Estimated total {quote.currency} {quote.total_cad}</p>}
+          <button type="button" className="booking-action-secondary" onClick={onEdit} disabled={submitting}>Back</button>
+          <button type="button" onClick={onSimulatePayment} disabled={submitting || !quote}>Simulate payment</button>
         </div>
         {submitting && <p role="status">Sending request…</p>}
       </div>

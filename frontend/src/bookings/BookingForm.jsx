@@ -17,9 +17,6 @@ export function BookingForm({ hidden, preferredCuisine, preferredChef, onBrowseC
   const selectedAddOns = (addOnCatalog.addOns ?? [])
     .filter(({ slug }) => addOnDraft.quantities[slug] > 0)
     .map(({ slug, name }) => ({ slug, name, quantity: addOnDraft.quantities[slug] }));
-  const submissionBlockReason = !preferredChef?.slug && selectedAddOns.length > 0
-    ? 'Choose a chef or remove the selected add-ons before submitting.'
-    : '';
   const addOnQuantityNote = selectedAddOns.some(({ quantity }) => quantity > 1)
     ? 'The quote and booking request include one unit of each selected add-on.'
     : '';
@@ -42,6 +39,15 @@ export function BookingForm({ hidden, preferredCuisine, preferredChef, onBrowseC
       return;
     }
 
+    const missingFields = Array.from(form.elements)
+      .filter((field) => field.required && !field.value.trim())
+      .map((field) => [field.name, ['required']]);
+    if (missingFields.length) {
+      setFeedback({ type: 'error', fields: Object.fromEntries(missingFields) });
+      form.elements.namedItem(missingFields[0][0]).focus();
+      return;
+    }
+
     const payload = Object.fromEntries(new FormData(form));
     payload.cuisine_type = preferredCuisine;
     if (preferredChef?.slug) payload.preferred_chef_slug = preferredChef.slug;
@@ -54,21 +60,7 @@ export function BookingForm({ hidden, preferredCuisine, preferredChef, onBrowseC
     payload.event_at = eventDate.toISOString();
     payload.guest_count = Number(payload.guest_count);
 
-    if (event.nativeEvent.submitter === reviewButtonRef.current) {
-      const missingFields = Array.from(form.elements)
-        .filter((field) => field.required && !field.value.trim())
-        .map((field) => [field.name, ['required']]);
-      if (missingFields.length) {
-        setFeedback({ type: 'error', fields: Object.fromEntries(missingFields) });
-        form.elements.namedItem(missingFields[0][0]).focus();
-        return;
-      }
-
-      setReview({ payload, addOns: selectedAddOns, chefName: preferredChef?.name });
-      return;
-    }
-
-    sendBooking(form, payload);
+    setReview({ payload, addOns: selectedAddOns, chefName: preferredChef?.name });
   }
 
   function editBooking() {
@@ -76,22 +68,22 @@ export function BookingForm({ hidden, preferredCuisine, preferredChef, onBrowseC
     requestAnimationFrame(() => reviewButtonRef.current?.focus());
   }
 
-  async function sendBooking(form, payload, simulatePayment = false) {
+  async function submitWithSimulatedPayment(form, payload) {
     if (submissionInProgress.current) return;
-    if (!payload.preferred_chef_slug && (simulatePayment || payload.add_on_slugs.length > 0)) return;
+    if (!payload.preferred_chef_slug) return;
 
     submissionInProgress.current = true;
     setSubmitting(true);
     setFeedback(null);
 
     try {
-      const result = await createBooking(simulatePayment ? { ...payload, simulate_payment: true } : payload);
+      const result = await createBooking({ ...payload, simulate_payment: true });
       if ('errors' in result) {
         setFeedback({ type: 'error', fields: result.errors, chefSlug: payload.preferred_chef_slug });
         return;
       }
 
-      setFeedback({ type: 'success', id: result.id, simulatedPayment: simulatePayment });
+      setFeedback({ type: 'success', id: result.id });
       form.reset();
       addOnDraft.reset();
       setNeedsCuisine(false);
@@ -124,7 +116,7 @@ export function BookingForm({ hidden, preferredCuisine, preferredChef, onBrowseC
             <strong>Booking request received.</strong>
             <p>Booking ID: {feedback.id}</p>
             <p>Status: Pending</p>
-            {feedback.simulatedPayment && <p>Simulated payment completed. No payment was charged.</p>}
+            <p>Simulated payment recorded. No payment was charged.</p>
           </div>
         )}
         {feedback?.type === 'error' && (!fields || hasFieldErrors) && (
@@ -156,17 +148,10 @@ export function BookingForm({ hidden, preferredCuisine, preferredChef, onBrowseC
         {fields?.add_on_slugs?.length > 0 && (
           <p className="field-error" role="alert">Check the selected add-ons. Change your selection and try again.</p>
         )}
-        {fields?.simulate_payment?.length > 0 && (
-          <p className="field-error" role="alert">The simulated payment request was rejected. Review your booking details.</p>
-        )}
         {addOnQuantityNote && <p className="field-hint">{addOnQuantityNote}</p>}
-        {submissionBlockReason && <p className="field-hint">{submissionBlockReason}</p>}
 
         <div className="booking-actions">
-          <button type="submit" disabled={submitting || Boolean(submissionBlockReason)}>
-            {submitting ? 'Sending request…' : 'Request booking'}
-          </button>
-          <button ref={reviewButtonRef} type="submit" className="booking-action-secondary" disabled={submitting}>
+          <button ref={reviewButtonRef} type="submit" disabled={submitting}>
             Review booking
           </button>
         </div>
@@ -175,11 +160,9 @@ export function BookingForm({ hidden, preferredCuisine, preferredChef, onBrowseC
         <BookingReview
           draft={review}
           addOnQuantityNote={addOnQuantityNote}
-          submissionBlockReason={submissionBlockReason}
           submitting={submitting}
           onEdit={editBooking}
-          onRequest={() => sendBooking(formRef.current, review.payload)}
-          onSimulatePayment={() => sendBooking(formRef.current, review.payload, true)}
+          onSimulatePayment={() => submitWithSimulatedPayment(formRef.current, review.payload)}
         />
       )}
     </main>

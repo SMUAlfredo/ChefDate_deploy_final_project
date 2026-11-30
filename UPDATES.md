@@ -2,6 +2,12 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-11-30 · US-05 and US-08 Submit bookings through simulated payment
+
+- Updated `frontend/src/bookings/BookingForm.jsx` so the only form submission action opens Review booking, including when the user presses Enter. Updated `BookingReview.jsx` and `bookingReview.css` so the review offers only Back and Simulate payment.
+- Back preserves the draft and restores focus. Simulate payment requires a current quote and sends `simulate_payment: true` in one request. The existing API saves the Pending booking and its simulated payment together, and the frontend shows the booking ID after success.
+- Passed the locked npm install and Vite build in an isolated frontend copy. In Chrome at 375 pixels with in-memory SQLite, verified that a missing chef or failed quote blocked submission, Back preserved the draft, and repeated clicks on Simulate payment saved exactly one booking and one matching CAD 358.23 simulated payment. Neon was untouched.
+
 ## 2026-11-30 · Document Neon onboarding for collaborators
 
 - Updated `CONTRIBUTING.md` with Neon access and role selection, private configuration, a read-only connection check, migration-plan review, combined startup, and REQ-07 confirmation steps. The published checklist uses placeholders.
