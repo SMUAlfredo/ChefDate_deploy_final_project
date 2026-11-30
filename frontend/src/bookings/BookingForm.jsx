@@ -118,10 +118,12 @@ export function BookingForm({ hidden, preferredCuisine, preferredChef, onBrowseC
             <p>Booking ID: {feedback.id}</p>
             <p>Status: Pending</p>
             <p>Simulated payment recorded. No payment was charged.</p>
-            {feedback.bookingCode && (
+            {feedback.bookingCode ? (
               <p>Booking code: <strong>{feedback.bookingCode}</strong>. Save this private code to check your status as a guest.</p>
+            ) : (
+              <p>Your booking code is unavailable. Keep the booking ID for staff assistance.</p>
             )}
-            <p><a href={bookingStatusHref}>Check booking status</a></p>
+            <p><a className="button-link" href={bookingStatusHref}>Check booking status</a></p>
           </div>
         )}
         {feedback?.type === 'error' && (!fields || hasFieldErrors) && (

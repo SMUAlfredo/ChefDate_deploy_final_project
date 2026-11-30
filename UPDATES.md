@@ -2,6 +2,13 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-11-30 · Restore current booking tax, receipt and status in local development
+
+- Found that the running Django process predated the tax and booking-code changes. It returned a CAD 358.23 untaxed quote and HTTP 404 for the status route. Restarted local Django with reload enabled and relaunched Vite. Through the active Neon-backed application, verified CAD 50.15 tax, CAD 408.38 total, and the expected guest HTTP 401. No booking was written to Neon.
+- Updated `frontend/src/bookings/bookingApi.js` to derive tax from the server total, subtotal and fee, reject inconsistent quotes, validate the receipt code, and distinguish a missing lookup route from an invalid code. Updated `BookingForm.jsx` and `BookingStatus.jsx` so an incomplete receipt shows a code message and the guest input remains available if account status fails. Styled the navigation and receipt links in `frontend/src/styles.css`.
+- The isolated locked npm install and Vite build passed. Node checks covered current and pre-tax quote shapes, acknowledgement validation and lookup error handling. Chrome on in-memory SQLite verified the guest input after an account-route failure, visible button styling, a new booking code, Pending and Confirmed lookup, and automatic signed-in status.
+- Removed the inactive Profile placeholder in `frontend/src/SiteHeader.jsx` and its unused styles from `frontend/src/styles.css`. Rebuilt and repeated the isolated browser check. Stopped the previous background development servers, verified that `npm run dev` starts Django and Vite with the Neon-backed catalog and quote, and verified that stopping the test frees ports 8000 and 5173.
+
 ## 2026-11-30 · Apply booking-code migration to Neon development
 
 - Matched the configured PostgreSQL endpoint to the previously verified Neon `development` branch and `neondb`, confirmed TLS verification and migration-role permissions, and found only `bookings.0005_booking_code_and_owner` pending. The migration file was unchanged.

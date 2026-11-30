@@ -71,13 +71,13 @@ export function BookingStatus() {
     <main className="page">
       <h1 ref={heading} tabIndex={-1}>Booking status</h1>
       {result.type === 'loading' && <p role="status">Loading booking status…</p>}
-      {result.type === 'error' && <p role="alert">Booking status is unavailable. Try again later.</p>}
+      {result.type === 'error' && <p role="alert">Account status is unavailable. You can still try a booking code.</p>}
       {result.type === 'account' && (
         result.bookings.length
           ? result.bookings.map((booking) => <BookingStatusDetails key={booking.id} booking={booking} />)
           : <p>You have no bookings in this account.</p>
       )}
-      {result.type === 'guest' && (
+      {(result.type === 'guest' || result.type === 'error') && (
         <>
           <form className="booking booking-review" method="post" onSubmit={findGuestBooking}>
             <div>
