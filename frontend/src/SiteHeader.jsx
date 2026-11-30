@@ -1,7 +1,8 @@
 import React from 'react';
+import { loginHref } from './accounts/AccountPage.jsx';
 import { bookingStatusHref } from './bookings/BookingStatus.jsx';
 
-export function SiteHeader({ viewingHome, viewingBooking, viewingStatus }) {
+export function SiteHeader({ viewingHome, viewingBooking, viewingStatus, viewingAccount }) {
   return (
     <header className="site-header">
       <div className="site-header__content">
@@ -10,7 +11,7 @@ export function SiteHeader({ viewingHome, viewingBooking, viewingStatus }) {
           <ul>
             <li><a href="#/" aria-current={viewingHome ? 'location' : undefined}>Home</a></li>
             <li><a href="#booking" aria-current={viewingBooking ? 'location' : undefined}>Book</a></li>
-            <li>Profile <small>Unavailable</small></li>
+            <li><a href={loginHref} aria-current={viewingAccount ? 'location' : undefined}>Account</a></li>
             <li><a href={bookingStatusHref} aria-current={viewingStatus ? 'location' : undefined}>Booking Status</a></li>
           </ul>
         </nav>

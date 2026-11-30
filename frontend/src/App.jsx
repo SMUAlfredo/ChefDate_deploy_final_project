@@ -1,6 +1,7 @@
 import React, { useState, useSyncExternalStore } from 'react';
 import { HomePage } from './HomePage.jsx';
 import { SiteHeader } from './SiteHeader.jsx';
+import { AccountPage, loginHref, signupHref } from './accounts/AccountPage.jsx';
 import { BookingForm } from './bookings/BookingForm.jsx';
 import { BookingStatus, bookingStatusHref } from './bookings/BookingStatus.jsx';
 import { CuisinesPage } from './cuisines/CuisinesPage.jsx';
@@ -30,6 +31,7 @@ export function App() {
   const browsingCuisines = hash === cuisinesHash || Boolean(cuisineSlug);
   const viewingHome = hash === '' || hash === '#/';
   const viewingStatus = hash === bookingStatusHref;
+  const viewingAccount = hash === loginHref || hash === signupHref;
   const [preferences, setPreferences] = useState(null);
 
   function openCuisine(cuisine) {
@@ -46,12 +48,13 @@ export function App() {
     <>
       <SiteHeader
         viewingHome={viewingHome}
-        viewingBooking={!viewingHome && !browsingCuisines && !viewingStatus}
+        viewingBooking={!viewingHome && !browsingCuisines && !viewingStatus && !viewingAccount}
         viewingStatus={viewingStatus}
+        viewingAccount={viewingAccount}
       />
       {viewingHome && <HomePage onBrowseCuisines={openCuisines} onBook={openBooking} />}
       <BookingForm
-        hidden={viewingHome || browsingCuisines || viewingStatus}
+        hidden={viewingHome || browsingCuisines || viewingStatus || viewingAccount}
         preferredCuisine={preferences?.cuisine.name ?? ''}
         preferredChef={preferences?.chef}
         onBrowseCuisines={openCuisines}
@@ -61,6 +64,7 @@ export function App() {
         <CuisinesPage cuisineSlug={cuisineSlug} onOpenCuisine={openCuisine} onSelectChef={selectChef} />
       )}
       {viewingStatus && <BookingStatus />}
+      {viewingAccount && <AccountPage key={hash} signingUp={hash === signupHref} />}
     </>
   );
 }

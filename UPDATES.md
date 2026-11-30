@@ -2,6 +2,13 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-11-30 - Add customer login and signup
+
+- Added sign-in, signup, and sign-out to the existing Django session flow in `backend/accounts/` and wired the account API in `backend/config/urls.py`. Django validates registration and hashes passwords. Account writes require CSRF, and the session response returns only the current username.
+- Added `frontend/src/accounts/AccountPage.jsx` and `accountApi.js`. Wired the Account link and the login and signup routes in `frontend/src/SiteHeader.jsx` and `App.jsx`. The signed-in page links to the existing booking status page.
+- Passed the locked npm install, production build, and all 59 Django tests with in-memory SQLite. Edge verified mobile signup, failed and successful login, sign-out, session persistence, the status link, and the existing guest booking and lookup flow.
+- Public deployment remains unverified. The rate limiter uses Django's configured cache. A multi-worker deployment needs a shared cache for a limit across workers.
+
 ## 2026-11-30 - Restore the public homepage
 
 - Restored the previous homepage in `frontend/src/HomePage.jsx` and scoped its styles in `frontend/src/homePage.css`. Updated `frontend/src/App.jsx` and `frontend/src/SiteHeader.jsx` to show the homepage at the root and add a Home link beside the existing navigation.
