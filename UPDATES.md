@@ -2,6 +2,12 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-11-30 - Restore the public homepage
+
+- Restored the previous homepage in `frontend/src/HomePage.jsx` and scoped its styles in `frontend/src/homePage.css`. Updated `frontend/src/App.jsx` and `frontend/src/SiteHeader.jsx` to show the homepage at the root and add a Home link beside the existing navigation.
+- Passed the locked npm install, production build, and all 55 Django tests under `config.settings_test`. Edge verified the homepage at 375px and 1440px, image loading, both booking buttons, cuisine and chef selection, draft retention, server quote, simulated payment, guest status lookup, and the direct booking link. Browser data used a synthetic catalog and in-memory SQLite.
+- Reviewed the integration on `feature/restore-homepage` against Alfredo's `main`. Publishing to GitHub remains pending.
+
 ## 2026-11-30 - Document backend functions and classes
 
 - Added visible Python comments to 36 operational functions and 28 classes across the booking, catalog, configuration, and startup modules. Replaced dated Django migration headers with comments explaining what each migration does.
