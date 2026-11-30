@@ -1,0 +1,8 @@
+{% extends "admin/change_list.html" %}
+
+{% block object-tools-items %}
+{% if perms.bookings.view_booking and perms.bookings.view_bookingpricesnapshot and perms.bookings.view_simulatedpayment %}
+<li><a href="{% url 'chef-payouts' %}">Simulated chef payouts</a></li>
+{% endif %}
+{{ block.super }}
+{% endblock %}

@@ -2,6 +2,13 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-11-30 - Add simulated chef payout estimates
+
+- Added a read-only Django Admin payout page in `backend/bookings/payout_views.py` and `backend/bookings/templates/admin/bookings/booking/`, with routing in `backend/config/urls.py`. Authorized staff can open it from the Bookings list.
+- The page estimates payouts from the saved chef charge for confirmed bookings with a matching successful simulated payment. It displays the booking ID, preferred chef and estimate. Checkout already saves the required data and needs no change for the preview.
+- All 61 Django tests passed with in-memory SQLite, including `backend/bookings/test_payout_views.py` for checkout integration, permission denials, eligibility, escaped output, and the admin link. No database schema change was required.
+- Actual payout execution requires a staff-assigned payee, settlement rules and a payout provider. Add-on quantities above one are currently disclosed at review and charged once per add-on type.
+
 ## 2026-11-30 - Add customer login and signup
 
 - Added sign-in, signup, and sign-out to the existing Django session flow in `backend/accounts/` and wired the account API in `backend/config/urls.py`. Django validates registration and hashes passwords. Account writes require CSRF, and the session response returns only the current username.

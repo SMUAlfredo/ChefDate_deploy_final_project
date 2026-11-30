@@ -1,0 +1,45 @@
+{% extends "admin/base_site.html" %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Home</a> &rsaquo;
+  <a href="{% url 'admin:bookings_booking_changelist' %}">Bookings</a> &rsaquo;
+  Simulated chef payouts
+</div>
+{% endblock %}
+
+{% block content %}
+<p>Estimates use the chef charge saved at checkout for confirmed bookings with a successful simulated payment.</p>
+<p>The preferred chef is the customer's selection. This page does not transfer money.</p>
+{% if page.object_list %}
+<div class="results">
+  <table>
+    <thead>
+      <tr>
+        <th scope="col">Booking</th>
+        <th scope="col">Preferred chef</th>
+        <th scope="col">Estimated payout (CAD)</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for estimate in page %}
+      <tr>
+        <th scope="row">#{{ estimate.booking_id }}</th>
+        <td>{{ estimate.chef_name }}</td>
+        <td>{{ estimate.chef_price_cad|floatformat:2 }}</td>
+      </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% if page.paginator.num_pages > 1 %}
+<nav aria-label="Payout pages">
+  {% if page.has_previous %}<a href="?page={{ page.previous_page_number }}">Previous</a>{% endif %}
+  <span>Page {{ page.number }} of {{ page.paginator.num_pages }}</span>
+  {% if page.has_next %}<a href="?page={{ page.next_page_number }}">Next</a>{% endif %}
+</nav>
+{% endif %}
+{% else %}
+<p>No confirmed bookings with a matching simulated payment are available.</p>
+{% endif %}
+{% endblock %}
