@@ -16,3 +16,4 @@ class AddOnEndpointTests(SimpleTestCase):
 
         self.assertEqual(response.status_code, 405)
         self.assertEqual(response['Allow'], 'GET')
+# VA

@@ -41,3 +41,4 @@ def quote_booking(request):
         'tax_cad': format(price.tax_cad, '.2f'),
         'total_cad': format(price.total_cad, '.2f'),
     })
+# VA

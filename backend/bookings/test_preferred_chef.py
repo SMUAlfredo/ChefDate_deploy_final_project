@@ -73,3 +73,4 @@ class PreferredChefBookingTests(TestCase):
         self.assertEqual(booking.cuisine_type, 'Family-style menu')
         self.assertIsNone(booking.preferred_chef_id)
         self.assertEqual(booking.status, BookingStatus.PENDING)
+# VA

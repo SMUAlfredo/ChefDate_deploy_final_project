@@ -2,6 +2,12 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-12-01 - Project revision
+
+- Reviewed booking, catalog, and Django configuration files under backend, React source and startup files under frontend, and repository documentation.
+- All 59 Django tests passed using in-memory SQLite. The migration dry run found no changes. The locked npm install and Vite build passed, and all nine build files matched the baseline byte for byte. The diff check passed.
+- Existing story and deployment follow-ups remain open.
+
 ## 2026-11-30 - Add the AAK ChefDate logo
 
 - Added the AAK monogram beside the ChefDate name in `frontend/src/SiteHeader.jsx` and styled it in `frontend/src/styles.css`.
@@ -395,3 +401,4 @@ Entries are listed newest first. Each entry summarizes the change, the relevant 
 - Created `.gitignore` to exclude `.env`, `.venv/`, `__pycache__/`, and `db.sqlite3`.
 - `uv run python manage.py check` passed. The Django welcome page returned HTTP 200 at `http://127.0.0.1:8000/`. Git confirmed all four ignore rules.
 - The Neon PostgreSQL connection, database migrations, frontend, and deployment are pending.
+<!-- VA -->

@@ -34,3 +34,4 @@ def read_json_object(request):
         return JsonResponse({'error': 'expected_json_object'}, status=400)
 
     return data
+# VA

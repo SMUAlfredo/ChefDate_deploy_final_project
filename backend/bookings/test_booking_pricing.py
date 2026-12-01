@@ -148,3 +148,4 @@ class BookingPricingTests(TestCase):
                 self.post_booking(preferred_chef_slug=self.chef.slug, add_on_slugs=['cleaning'])
 
         self.assertFalse(Booking.objects.exists())
+# VA

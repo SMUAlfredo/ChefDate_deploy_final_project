@@ -11,3 +11,4 @@ def read_simulate_payment(data, booking_fields):
         raise ValidationError('Submit only booking details and selections.', code='unexpected_fields')
 
     return simulate_payment
+# VA

@@ -51,3 +51,4 @@ Act as an application security professional on every ChefDate task. Apply these 
 - [OWASP Application Security Verification Standard](https://asvs.owasp.org/)
 - [Django 5.2 deployment checklist](https://docs.djangoproject.com/en/5.2/howto/deployment/checklist/)
 - [Neon guidance on PostgreSQL connection security](https://neon.com/blog/postgres-needs-better-connection-security-defaults)
+<!-- VA -->

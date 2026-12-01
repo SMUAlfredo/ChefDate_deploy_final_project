@@ -13,3 +13,4 @@ ADD_ONS = {
     'cleaning': AddOn('Cleaning', Decimal('50.00')),
     'waitstaff': AddOn('Waitstaff', Decimal('80.00')),
 }
+# VA

@@ -49,3 +49,4 @@
 - Work on a dedicated branch for the story. Review the diff and staged files for scope, credentials, private data, and weakened controls. Preserve shared history and use ordinary pushes when publication is authorized. Coordinate any requested rewrite, deletion, or forced update with the repository owner.
 - Before handoff, review the diff, run the relevant checks, and add an entry at the top of `UPDATES.md` with the date, changed files, what changed, checks actually run and their results, and remaining work. Reference the entry in the handoff.
 - Prepare one focused Git commit per mini-task. Provide exact Git staging commands that stage only the files and `UPDATES.md` entry for that change, and provide an English commit message. Identify the story or requirement in the message when applicable. The repository owner makes commits and pushes unless they authorize the agent to do so.
+<!-- VA -->

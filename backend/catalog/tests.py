@@ -56,3 +56,4 @@ class CatalogEndpointTests(TestCase):
         self.assertEqual(response['Allow'], 'GET')
         self.assertFalse(Cuisine.objects.exists())
         self.assertFalse(Chef.objects.exists())
+# VA

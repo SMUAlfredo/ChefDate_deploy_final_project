@@ -27,3 +27,4 @@ class QuoteForm(forms.Form):
         if type(self.data['guest_count']) is not int:
             raise forms.ValidationError('Enter a whole number of guests.', code='invalid_type')
         return self.cleaned_data['guest_count']
+# VA

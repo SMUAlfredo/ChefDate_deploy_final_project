@@ -23,3 +23,4 @@ class Migration(migrations.Migration):
             field=models.ForeignKey(blank=True, editable=False, null=True, on_delete=django.db.models.deletion.SET_NULL, related_name='chefdate_bookings', to=settings.AUTH_USER_MODEL),
         ),
     ]
+# VA

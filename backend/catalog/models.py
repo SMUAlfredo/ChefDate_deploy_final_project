@@ -45,3 +45,4 @@ class CuisinePhoto(models.Model):
     # Stores the JPEG bytes for one cuisine in a separate table.
     cuisine = models.OneToOneField(Cuisine, on_delete=models.CASCADE)
     jpeg = models.BinaryField()
+# VA

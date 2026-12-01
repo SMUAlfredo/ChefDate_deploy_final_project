@@ -131,3 +131,4 @@ class SimulatedPaymentTests(TestCase):
                 self.post_booking(simulate_payment=True, preferred_chef_slug=self.chef.slug)
 
         self.assert_no_booking_writes()
+# VA

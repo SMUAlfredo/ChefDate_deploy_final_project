@@ -47,3 +47,4 @@ class CuisinePhotoTests(TestCase):
         for slug in Cuisine.objects.values_list('slug', flat=True):
             (path / f'{slug}.jpg').write_bytes(b'\xff\xd8\xff' + slug.encode('ascii') + b'\xff\xd9')
         return path
+# VA

@@ -16,3 +16,4 @@ def stop_when_launcher_exits():
 if __name__ == '__main__':
     Thread(target=stop_when_launcher_exits, daemon=True).start()
     main()
+# VA

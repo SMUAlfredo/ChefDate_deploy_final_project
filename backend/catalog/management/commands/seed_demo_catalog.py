@@ -75,3 +75,4 @@ class Command(BaseCommand):
                     chefs_created += created
 
         self.stdout.write(self.style.SUCCESS(f'Created {cuisines_created} cuisines and {chefs_created} chefs.'))
+# VA

@@ -20,3 +20,4 @@ def booking_code_digest(code):
     if not BOOKING_CODE_PATTERN.fullmatch(code):
         return None
     return sha256(code.encode('ascii')).hexdigest()
+# VA

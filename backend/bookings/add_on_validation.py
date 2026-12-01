@@ -7,3 +7,4 @@ def read_add_on_slugs(data):
     if not isinstance(slugs, list) or any(not isinstance(slug, str) for slug in slugs):
         raise ValidationError('Enter an array of add-on slugs.', code='invalid_type')
     return slugs
+# VA

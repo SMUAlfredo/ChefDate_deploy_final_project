@@ -61,3 +61,4 @@ class BookingPriceTests(SimpleTestCase):
     def test_rejects_duplicate_add_on(self):
         with self.assertRaisesRegex(ValueError, 'Duplicate add-on slug'):
             calculate_booking_price(self.chef, ['cleaning', 'waitstaff', 'cleaning'])
+# VA

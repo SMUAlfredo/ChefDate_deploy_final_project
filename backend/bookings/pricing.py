@@ -60,3 +60,4 @@ def serialize_add_on_charges(price: BookingPrice) -> list[dict[str, str]]:
         {'slug': slug, 'price_cad': format(amount, '.2f')}
         for slug, amount in price.add_on_charges_cad
     ]
+# VA

@@ -41,3 +41,4 @@ def lookup_booking_status(request):
     if details is None:
         return JsonResponse({'error': 'booking_status_unavailable'}, status=404)
     return JsonResponse(details)
+# VA

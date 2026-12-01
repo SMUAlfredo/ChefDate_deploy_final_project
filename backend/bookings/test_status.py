@@ -108,3 +108,4 @@ class BookingStatusTests(TestCase):
         self.assertNotIn(guest_id, [item['id'] for item in result.json()['bookings']])
         other_result = second.get(reverse('booking-status'))
         self.assertEqual([item['id'] for item in other_result.json()['bookings']], [other_id])
+# VA

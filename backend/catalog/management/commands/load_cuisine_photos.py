@@ -51,3 +51,4 @@ class Command(BaseCommand):
                 created_count += created
 
         self.stdout.write(self.style.SUCCESS(f'Loaded {created_count} cuisine photos.'))
+# VA

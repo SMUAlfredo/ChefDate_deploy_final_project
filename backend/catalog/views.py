@@ -28,3 +28,4 @@ def list_catalog(request):
         for cuisine in cuisines
     ]
     return JsonResponse(catalog, safe=False)
+# VA

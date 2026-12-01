@@ -31,3 +31,4 @@ def save_booking(form, price, *, owner=None, simulate_payment=False):
             outcome=SimulatedPayment.Outcome.SUCCEEDED,
         )
     return booking, booking_code
+# VA

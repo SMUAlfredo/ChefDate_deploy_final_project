@@ -107,3 +107,4 @@ export function BookingAddOns({ catalog, maxQuantity, quantities, onQuantityChan
     </fieldset>
   );
 }
+// VA

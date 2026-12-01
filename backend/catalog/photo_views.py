@@ -13,3 +13,4 @@ def cuisine_photo(request, slug):
         cuisine__slug=slug,
     )
     return HttpResponse(bytes(jpeg), content_type='image/jpeg')
+# VA

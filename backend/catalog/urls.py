@@ -9,3 +9,4 @@ urlpatterns = [
     path('add-ons/', list_add_ons, name='catalog-add-ons'),
     path('photos/<slug:slug>/', cuisine_photo, name='cuisine-photo'),
 ]
+# VA
