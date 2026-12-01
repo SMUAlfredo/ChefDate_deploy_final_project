@@ -34,4 +34,12 @@ def read_json_object(request):
         return JsonResponse({'error': 'expected_json_object'}, status=400)
 
     return data
+
+
+def form_error_codes(form):
+    # Reading form.errors runs validation and returns codes without exposing submitted values.
+    return {
+        field: [error.code for error in errors]
+        for field, errors in form.errors.as_data().items()
+    }
 # VA

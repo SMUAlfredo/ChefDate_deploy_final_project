@@ -2,6 +2,13 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-12-01 - Share booking form error formatting
+
+- Moved the existing form error formatting from backend/bookings/forms.py to backend/bookings/json_request.py, and reused it in views.py and quote_views.py.
+- Combined the checkout form error responses while preserving the precedence of raw JSON field checks. Existing validation rules, response codes, and field names were preserved.
+- All 59 Django tests passed before and after on in-memory SQLite. Eight quote and checkout error examples matched their previous status codes and JSON payloads, and the diff check passed.
+- Ready for local review and commit.
+
 ## 2026-12-01 - Consolidate catalog views and group backend tests
 
 - Moved the add-on and photo endpoints into catalog/views.py and updated catalog/urls.py. Verified that all three handler bodies, decorators, and URL patterns match the baseline.

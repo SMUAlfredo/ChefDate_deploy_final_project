@@ -3,7 +3,7 @@ from django.views.decorators.http import require_POST
 
 from catalog.models import Chef
 
-from .json_request import read_json_object
+from .json_request import form_error_codes, read_json_object
 from .pricing import GuestCountPricingError, calculate_booking_price, serialize_add_on_charges
 from .quote_forms import QuoteForm
 
@@ -16,8 +16,8 @@ def quote_booking(request):
         return data
 
     form = QuoteForm(data)
-    if not form.is_valid():
-        errors = {field: [error.code for error in items] for field, items in form.errors.as_data().items()}
+    errors = form_error_codes(form)
+    if errors:
         return JsonResponse({'errors': errors}, status=400)
 
     try:

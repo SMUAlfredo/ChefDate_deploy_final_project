@@ -7,7 +7,7 @@ from django.views.decorators.http import require_GET, require_POST
 from .add_on_validation import read_add_on_slugs
 from .booking_persistence import save_booking
 from .forms import BookingForm
-from .json_request import read_json_object
+from .json_request import form_error_codes, read_json_object
 from .payment_validation import read_simulate_payment
 from .pricing import GuestCountPricingError, calculate_booking_price
 
@@ -38,12 +38,9 @@ def create_booking(request):
     except ValidationError as error:
         return JsonResponse({'errors': {'simulate_payment': [error.code]}}, status=400)
 
-    errors = form.json_field_errors()
+    errors = form.json_field_errors() or form_error_codes(form)
     if errors:
         return JsonResponse({'errors': errors}, status=400)
-
-    if not form.is_valid():
-        return JsonResponse({'errors': form.error_codes()}, status=400)
 
     chef = form.instance.preferred_chef
     if chef is None and (add_on_slugs or simulate_payment):

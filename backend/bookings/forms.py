@@ -79,11 +79,4 @@ class BookingForm(forms.ModelForm):
             elif isinstance(value, str) and re.search(r'[\ud800-\udfff]', value):
                 errors[field] = ['invalid']
         return errors
-
-    def error_codes(self):
-        # Return field-level error codes without exposing submitted values.
-        return {
-            field: [error.code for error in errors]
-            for field, errors in self.errors.as_data().items()
-        }
 # VA
