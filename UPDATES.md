@@ -2,6 +2,12 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-12-01 - Complete the backend revision
+
+- Reviewed all 62 tracked Python files and completed the review in the five files under backend/accounts.
+- Verified identical Python syntax trees for the edited files. All 59 Django tests passed on in-memory SQLite, and the diff check passed.
+- Existing story and deployment follow-ups remain open.
+
 ## 2026-12-01 - Project revision
 
 - Reviewed booking, catalog, and Django configuration files under backend, React source and startup files under frontend, and repository documentation.

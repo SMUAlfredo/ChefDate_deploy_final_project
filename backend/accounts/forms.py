@@ -7,3 +7,4 @@ class CustomerRegistrationForm(UserCreationForm):
 
     class Meta(UserCreationForm.Meta):
         fields = ('username', 'email')
+# VA
