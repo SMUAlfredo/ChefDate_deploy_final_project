@@ -6,8 +6,8 @@ from django.urls import reverse
 
 from catalog.models import Chef, Cuisine
 
-from .models import Booking, BookingStatus
-from .status_access import booking_code_digest
+from ..models import Booking, BookingStatus
+from ..status_access import booking_code_digest
 
 
 class BookingStatusTests(TestCase):

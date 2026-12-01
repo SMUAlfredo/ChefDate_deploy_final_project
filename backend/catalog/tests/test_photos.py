@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from django.core.management import CommandError, call_command
 from django.test import TestCase
 
-from .models import Cuisine, CuisinePhoto
+from ..models import Cuisine, CuisinePhoto
 
 
 class CuisinePhotoTests(TestCase):

@@ -4,7 +4,7 @@ from django.test import SimpleTestCase
 
 from catalog.models import Chef
 
-from .pricing import BookingPrice, calculate_booking_price
+from ..pricing import BookingPrice, calculate_booking_price
 
 
 class BookingPriceTests(SimpleTestCase):

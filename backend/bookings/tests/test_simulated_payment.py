@@ -7,7 +7,7 @@ from django.urls import reverse
 
 from catalog.models import Chef, Cuisine
 
-from .models import Booking, BookingPriceSnapshot, BookingStatus, SimulatedPayment
+from ..models import Booking, BookingPriceSnapshot, BookingStatus, SimulatedPayment
 
 
 class SimulatedPaymentTests(TestCase):

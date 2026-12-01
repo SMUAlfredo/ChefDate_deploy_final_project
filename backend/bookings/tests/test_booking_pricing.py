@@ -8,7 +8,7 @@ from django.urls import reverse
 from catalog.add_ons import ADD_ONS, AddOn
 from catalog.models import Chef, Cuisine
 
-from .models import Booking, BookingPriceSnapshot, BookingStatus
+from ..models import Booking, BookingPriceSnapshot, BookingStatus
 
 
 class BookingPricingTests(TestCase):

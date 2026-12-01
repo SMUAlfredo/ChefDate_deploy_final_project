@@ -2,6 +2,13 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-12-01 - Consolidate catalog views and group backend tests
+
+- Moved the add-on and photo endpoints into catalog/views.py and updated catalog/urls.py. Verified that all three handler bodies, decorators, and URL patterns match the baseline.
+- Moved 11 test modules into tests packages under accounts, bookings, and catalog. Changed relative imports to match the new package level.
+- All 59 Django tests passed before and after the refactor on in-memory SQLite. The migration dry run reported no changes and the diff check passed.
+- This change is ready for local review. Deployment packaging is outside its scope.
+
 ## 2026-12-01 - Complete the backend revision
 
 - Reviewed all 62 tracked Python files and completed the review in the five files under backend/accounts.

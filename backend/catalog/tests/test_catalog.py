@@ -3,7 +3,7 @@ from io import StringIO
 from django.core.management import call_command
 from django.test import TestCase
 
-from .models import Chef, Cuisine
+from ..models import Chef, Cuisine
 
 
 class CatalogEndpointTests(TestCase):

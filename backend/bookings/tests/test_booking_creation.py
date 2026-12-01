@@ -7,7 +7,7 @@ from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils.html import escape
 
-from .models import Booking, BookingStatus
+from ..models import Booking, BookingStatus
 
 
 class BookingCreationTests(TestCase):

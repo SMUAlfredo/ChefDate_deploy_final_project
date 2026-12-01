@@ -5,7 +5,7 @@ from django.urls import reverse
 
 from catalog.models import Chef, Cuisine
 
-from .models import Booking, BookingStatus
+from ..models import Booking, BookingStatus
 
 
 class PreferredChefBookingTests(TestCase):

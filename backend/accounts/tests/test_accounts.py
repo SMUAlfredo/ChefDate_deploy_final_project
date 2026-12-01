@@ -2,7 +2,7 @@ from django.contrib.auth import get_user_model
 from django.core.cache import cache
 from django.test import Client, TestCase
 
-from .views import ATTEMPT_LIMIT
+from ..views import ATTEMPT_LIMIT
 
 
 class AccountTests(TestCase):
