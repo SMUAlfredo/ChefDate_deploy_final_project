@@ -470,7 +470,8 @@ button:disabled { opacity: .7; cursor: wait; }
 
 .account-auth-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
+  align-items: flex-start;
   gap: .5rem;
 }
 

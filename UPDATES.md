@@ -2,6 +2,10 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-12-01 · Stack the customer sign in buttons
+
+- Updated `frontend/src/styles.css` to stack the compact customer sign-in and account creation buttons vertically. Passed the locked frontend install and production build. Edge confirmed the vertical order, compact widths, and form switching at 320, 375, 768, and 1440 pixels.
+
 ## 2026-12-01 · Compact the customer sign in buttons
 
 - Updated `frontend/src/accounts/AccountPage.jsx` and `frontend/src/styles.css` so the sign-in and account creation buttons fit their labels. Passed the locked frontend install and production build. In Edge at 320, 375, 768, and 1440 pixels, verified that both buttons were narrower than both sign-in fields, retained 44-pixel tap targets, and switched between forms correctly.
