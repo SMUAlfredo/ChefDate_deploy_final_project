@@ -468,6 +468,20 @@ button {
 button:hover:not(:disabled) { background: #173e31; }
 button:disabled { opacity: .7; cursor: wait; }
 
+.account-auth-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.account-auth-actions button {
+  width: auto;
+  max-width: 100%;
+  min-height: 2.75rem;
+  padding: .4rem .8rem;
+  font-size: .9rem;
+}
+
 .feedback {
   margin: 0 0 1rem;
   padding: .65rem .85rem;

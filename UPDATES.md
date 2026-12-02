@@ -2,6 +2,10 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-12-01 · Compact the customer sign in buttons
+
+- Updated `frontend/src/accounts/AccountPage.jsx` and `frontend/src/styles.css` so the sign-in and account creation buttons fit their labels. Passed the locked frontend install and production build. In Edge at 320, 375, 768, and 1440 pixels, verified that both buttons were narrower than both sign-in fields, retained 44-pixel tap targets, and switched between forms correctly.
+
 ## 2026-12-01 · Add direct back navigation
 
 - Added labeled back arrows for the booking form and review, cuisine and chef pages, Profile, Booking Status, and Staff Sign-In. Updated the React navigation to return from the cuisine list to the booking draft when opened from Book and to Home when opened from Home.

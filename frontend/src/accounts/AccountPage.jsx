@@ -91,10 +91,12 @@ export function AccountPage({ statusPage }) {
             ) : <AccountField name="password" label="Password" type="password" autoComplete="current-password" errors={errors.password} />}
           </div>
         </fieldset>
-        <button disabled={busy} type="submit">{register ? 'Create account' : 'Sign in'}</button>{' '}
-        <button type="button" className="button--secondary" disabled={busy} onClick={() => { setRegister(!register); setErrors({}); }}>
-          {register ? 'Use an existing account' : 'Create an account'}
-        </button>
+        <div className="account-auth-actions">
+          <button disabled={busy} type="submit">{register ? 'Create account' : 'Sign in'}</button>
+          <button type="button" className="button--secondary" disabled={busy} onClick={() => { setRegister(!register); setErrors({}); }}>
+            {register ? 'Use an existing account' : 'Create an account'}
+          </button>
+        </div>
       </form>
     );
   }
