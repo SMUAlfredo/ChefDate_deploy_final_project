@@ -2,6 +2,10 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-12-01 · Center the customer sign in buttons
+
+- Updated `frontend/src/styles.css` to center the compact vertical button stack under the account fields. Passed the locked frontend install and production build. Edge confirmed centering and vertical stacking at 320, 375, 768, and 1440 pixels.
+
 ## 2026-12-01 · Stack the customer sign in buttons
 
 - Updated `frontend/src/styles.css` to stack the compact customer sign-in and account creation buttons vertically. Passed the locked frontend install and production build. Edge confirmed the vertical order, compact widths, and form switching at 320, 375, 768, and 1440 pixels.
