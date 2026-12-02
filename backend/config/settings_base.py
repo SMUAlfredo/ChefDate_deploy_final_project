@@ -14,6 +14,7 @@ SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY') or get_random_secret_key()
 DEBUG = True
 
 ALLOWED_HOSTS = []
+CHEFDATE_FRONTEND_ORIGIN = os.environ.get('CHEFDATE_FRONTEND_ORIGIN', '')
 
 
 # Application definition
@@ -25,7 +26,9 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'accounts',
     'bookings',
+    'catalog',
 ]
 
 MIDDLEWARE = [

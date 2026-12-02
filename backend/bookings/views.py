@@ -1,11 +1,14 @@
 import json
 
 from django.conf import settings
+from django.db import transaction
 from django.http import JsonResponse
 from django.http.request import UnreadablePostError
 from django.middleware.csrf import get_token
 from django.views.decorators.cache import never_cache
 from django.views.decorators.http import require_GET, require_POST
+
+from accounts.models import BookingOwner
 
 from .forms import BookingForm
 
@@ -51,6 +54,9 @@ def create_booking(request):
     if not form.is_valid():
         return JsonResponse({'errors': form.error_codes()}, status=400)
 
-    booking = form.save()
+    with transaction.atomic():
+        booking = form.save()
+        if request.user.is_authenticated and not request.user.is_staff:
+            BookingOwner.objects.create(booking=booking, customer=request.user)
     return JsonResponse({'id': booking.pk}, status=201)
 # VA

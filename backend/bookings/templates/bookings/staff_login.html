@@ -1,0 +1,24 @@
+{% extends "admin/login.html" %}
+{% load static %}
+
+{% block title %}ChefDate Staff Sign-In{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'bookings/staff_login.css' %}">
+{% endblock %}
+
+{% block bodyclass %}{{ block.super }} chefdate-staff-login{% endblock %}
+
+{% block branding %}
+  <span class="staff-login-brand">ChefDate</span>
+{% endblock %}
+
+{% block content %}
+  <div class="staff-login-intro">
+    <h1>ChefDate Staff Sign-In</h1>
+    <p>Sign in with your staff account to review reservations, assign chefs, and confirm bookings.</p>
+  </div>
+  {{ block.super }}
+  <p class="staff-login-return"><a href="{{ site_url }}">Back to ChefDate</a></p>
+{% endblock %}

@@ -152,6 +152,60 @@ class BookingCreationTests(TestCase):
                 self.assertIn(field, response.json()['errors'])
                 self.assertFalse(Booking.objects.exists())
 
+    def test_booking_field_validation_rejects_invalid_input_without_saving(self):
+        for field, value, code in (
+            ('customer_name', 'Guest123', 'invalid_name'),
+            ('customer_name', '123', 'invalid_name'),
+            ('customer_phone', 'abc', 'invalid_phone'),
+            ('customer_phone', '12345', 'invalid_phone'),
+            ('customer_phone', '1234567890123456', 'invalid_phone'),
+            ('customer_phone', '+1 (902 555-0100', 'invalid_phone'),
+            ('event_address', '42\x01 Example Street', 'invalid_characters'),
+            ('event_at', '2020-01-01T18:00:00Z', 'past_event'),
+            ('event_at', '2035-09-01', 'invalid_event_time'),
+            ('guest_count', 1.5, 'invalid_type'),
+            ('guest_count', '6', 'invalid_type'),
+            ('guest_count', 2_147_483_648, 'max_value'),
+            ('add_on_quantities', {'unknown': 1}, 'invalid_add_ons'),
+            ('add_on_quantities', {'cleaning': 3}, 'invalid_add_ons'),
+            ('add_on_quantities', {'cleaning': 0}, 'invalid_add_ons'),
+            ('add_on_quantities', {'cleaning': True}, 'invalid_add_ons'),
+            ('add_on_quantities', {'cleaning': 1.5}, 'invalid_add_ons'),
+            ('add_on_quantities', {'cleaning': '1'}, 'invalid_add_ons'),
+            ('add_on_quantities', [], 'invalid_type'),
+        ):
+            with self.subTest(field=field, code=code):
+                response = self.post_booking({**self.payload, field: value})
+                self.assertEqual(response.status_code, 400)
+                self.assertEqual(response.json(), {'errors': {field: [code]}})
+        self.assertFalse(Booking.objects.exists())
+
+    def test_international_text_and_add_ons_are_saved_and_visible_to_admin(self):
+        name = "Jos\u00e9 O\u2019Connor-\u674e"
+        address = '42, rue de l\u2019\u00c9glise, unit 2'
+        notes = 'First note.\nSecond note.'
+        quantities = {'cleaning': 2, 'waitstaff': 1}
+        response = self.post_booking({
+            **self.payload,
+            'customer_name': name,
+            'customer_phone': '+1 (902) 555-0100',
+            'event_address': address,
+            'allergy_notes': notes,
+            'add_on_quantities': quantities,
+        })
+        self.assertEqual(response.status_code, 201)
+        booking = Booking.objects.get()
+        self.assertEqual(booking.customer_name, name)
+        self.assertEqual(booking.event_address, address)
+        self.assertEqual(booking.allergy_notes, notes)
+        self.assertEqual(booking.add_on_quantities, quantities)
+        self.assertEqual(response.json(), {'id': booking.pk})
+        admin = get_user_model().objects.create_superuser(username='add-ons-admin')
+        self.client.force_login(admin)
+        page = self.client.get(reverse('admin:bookings_booking_change', args=[booking.pk]))
+        self.assertContains(page, 'Cleaning \u00d7 2')
+        self.assertContains(page, 'Waitstaff \u00d7 1')
+
     def test_malformed_json_and_invalid_value_types_do_not_save(self):
         for payload in (
             '{',

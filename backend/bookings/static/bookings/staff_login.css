@@ -1,0 +1,93 @@
+.chefdate-staff-login {
+  background: #f5f3ec;
+  color: #202725;
+  font-family: Inter, system-ui, sans-serif;
+}
+
+.chefdate-staff-login #container {
+  width: min(30rem, calc(100% - 2rem));
+  min-width: 0;
+  margin: clamp(1.5rem, 10vh, 7rem) auto;
+  border: 1px solid #dbe5dd;
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow: 0 12px 40px rgba(23, 58, 45, .1);
+  box-sizing: border-box;
+}
+
+.chefdate-staff-login #header {
+  justify-content: flex-start;
+  padding: 1rem clamp(1.25rem, 5vw, 2rem);
+  background: #173a2d;
+  color: #fff;
+}
+
+.staff-login-brand {
+  font: bold 1.35rem Georgia, serif;
+}
+
+.chefdate-staff-login #content {
+  padding: clamp(1.25rem, 5vw, 2rem);
+}
+
+.staff-login-intro h1 {
+  margin: 0 0 .5rem;
+  color: #173a2d;
+  font-size: clamp(1.55rem, 6vw, 2rem);
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+.staff-login-intro p {
+  margin: 0 0 1rem;
+  padding: 0;
+  color: #40564c;
+  line-height: 1.55;
+}
+
+.chefdate-staff-login .form-row label {
+  color: #253d32;
+  font-weight: 600;
+}
+
+.chefdate-staff-login #login-form input:not([type='hidden']) {
+  min-height: 2.75rem;
+  border-radius: .45rem;
+  font-size: 1rem;
+}
+
+.chefdate-staff-login #id_username,
+.chefdate-staff-login #id_password {
+  border-color: #acbcb1;
+  background: #fff;
+  color: #202725;
+}
+
+.chefdate-staff-login #login-form input[type='submit'] {
+  width: 100%;
+  background: #173a2d;
+  color: #fff;
+  font-weight: 650;
+  text-transform: none;
+}
+
+.chefdate-staff-login #login-form input[type='submit']:hover {
+  background: #24533f;
+}
+
+.chefdate-staff-login :is(input, a):focus-visible {
+  outline: 2px solid #27634f;
+  outline-offset: 2px;
+}
+
+.staff-login-return {
+  margin: 1.25rem 0 0;
+  padding: 0;
+  text-align: center;
+}
+
+.chefdate-staff-login .staff-login-return a {
+  color: #24533f;
+  font-weight: 650;
+  text-decoration: underline;
+}
