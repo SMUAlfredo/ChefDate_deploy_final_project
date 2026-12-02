@@ -93,6 +93,7 @@ export function AccountPage({ statusPage }) {
         </fieldset>
         <div className="account-auth-actions">
           <button disabled={busy} type="submit">{register ? 'Create account' : 'Sign in'}</button>
+          <small>or</small>
           <button type="button" className="button--secondary" disabled={busy} onClick={() => { setRegister(!register); setErrors({}); }}>
             {register ? 'Use an existing account' : 'Create an account'}
           </button>
