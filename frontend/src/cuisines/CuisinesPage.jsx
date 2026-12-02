@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { BackLink } from '../BackLink.jsx';
 import canadianPhoto from './assets/canadian.jpg';
 import frenchPhoto from './assets/french.jpg';
 import indianPhoto from './assets/indian.jpg';
@@ -35,7 +36,7 @@ function CuisineCard({ slug, name, photo, inLiveCatalog, onOpen }) {
   );
 }
 
-export function CuisinesPage({ cuisineSlug, onOpenCuisine, onSelectChef }) {
+export function CuisinesPage({ cuisineSlug, returnHref, onOpenCuisine, onSelectChef }) {
   const heading = useRef(null);
   const [cuisines, setCuisines] = useState(null);
   const [hasError, setHasError] = useState(false);
@@ -68,8 +69,8 @@ export function CuisinesPage({ cuisineSlug, onOpenCuisine, onSelectChef }) {
     return (
       <main className="page">
         <div className="chef-navigation">
-          <a className="cuisines-back" href="#/cuisines">Back to cuisines</a>
-          <a className="cuisines-back" href="#booking">Back to booking</a>
+          <BackLink href="#/cuisines">Back to cuisines</BackLink>
+          <BackLink href="#booking">Back to booking</BackLink>
         </div>
         <h1 ref={heading} tabIndex={-1}>{name} chefs</h1>
         <CuisineChefs
@@ -87,7 +88,7 @@ export function CuisinesPage({ cuisineSlug, onOpenCuisine, onSelectChef }) {
 
   return (
     <main className="page">
-      <a className="cuisines-back" href="#booking">Back to booking</a>
+      <BackLink href={returnHref}>{returnHref === '#booking' ? 'Back to booking' : 'Back to home'}</BackLink>
       <h1 ref={heading} tabIndex={-1}>Browse cuisines</h1>
 
       {hasError && <p role="status">The live catalog is unavailable. You can still choose a cuisine.</p>}

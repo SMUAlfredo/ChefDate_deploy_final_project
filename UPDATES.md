@@ -2,6 +2,11 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-12-01 · Add direct back navigation
+
+- Added labeled back arrows for the booking form and review, cuisine and chef pages, Profile, Booking Status, and Staff Sign-In. Updated the React navigation to return from the cuisine list to the booking draft when opened from Book and to Home when opened from Home.
+- Passed the locked frontend install and production build and all 33 Django tests with in-memory SQLite. In Edge at 375 and 1440 pixels, verified the return links, persistent draft values, zero booking requests during review and edit, and the Staff Sign-In return to Home.
+
 ## 2026-12-01 · Prepare the updated website for team review
 
 - Brought the reviewed README, change history, frontend, and backend from the completed website into a branch based on `refactor/chefdate-structure`. This includes the cuisine catalog, booking review and validation, customer accounts and status, and staff reservations and sign-in.

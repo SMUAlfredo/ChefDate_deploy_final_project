@@ -1,4 +1,5 @@
 import React from 'react';
+import { BackArrow } from '../BackLink.jsx';
 import './bookingReview.css';
 
 const eventDateFormat = new Intl.DateTimeFormat(undefined, {
@@ -37,7 +38,7 @@ export function BookingReview({ draft, chefName, addOns, headingRef, submitting,
         </ul>
       ) : <p>None selected</p>}
       <div className="booking-review__actions">
-        <button className="button--secondary" type="button" disabled={submitting} onClick={onEdit}>Edit details</button>
+        <button className="button--secondary" type="button" disabled={submitting} onClick={onEdit}><BackArrow />Edit details</button>
         <button type="button" disabled={submitting} onClick={onConfirm}>
           {submitting ? 'Sending request…' : 'Confirm and send request'}
         </button>

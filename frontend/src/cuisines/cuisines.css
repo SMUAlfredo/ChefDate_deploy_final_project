@@ -6,8 +6,6 @@
 
 .browse-cuisines[aria-invalid='true'] { outline: 2px solid #a02a35; }
 
-.cuisines-back { color: #215443; }
-
 .cuisine-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));

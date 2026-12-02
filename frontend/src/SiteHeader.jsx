@@ -6,7 +6,7 @@ const reservationAdminUrl = djangoOrigin
   ? new URL(reservationAdminPath, djangoOrigin).href
   : reservationAdminPath;
 
-export function SiteHeader({ activePage }) {
+export function SiteHeader({ activePage, onBrowseCuisines }) {
   const [openMenu, setOpenMenu] = useState(null);
   const menuButton = useRef(null);
   const accountButton = useRef(null);
@@ -54,7 +54,7 @@ export function SiteHeader({ activePage }) {
           <ul className="site-nav__links site-nav__dropdown" id="site-nav-links">
             <li className="site-nav__desktop-only"><a href="#" aria-current={activePage === 'home' ? 'page' : undefined}>Home</a></li>
             <li><a href="#/status" aria-current={activePage === 'status' ? 'page' : undefined} onClick={closeMenu}>Booking Status</a></li>
-            <li><a href="#/cuisines" aria-current={activePage === 'cuisines' ? 'page' : undefined} onClick={closeMenu}>Cuisines</a></li>
+            <li><a href="#/cuisines" aria-current={activePage === 'cuisines' ? 'page' : undefined} onClick={() => { onBrowseCuisines(); closeMenu(); }}>Cuisines</a></li>
             <li className="site-nav__desktop-only"><a className="site-nav__book" href="#booking" aria-current={bookCurrent}>Book</a></li>
           </ul>
           <div className="site-nav__account">

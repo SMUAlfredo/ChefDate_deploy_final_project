@@ -148,6 +148,29 @@ html { scroll-behavior: smooth; }
   padding: 3rem 1rem;
 }
 
+.back-link,
+.booking-review__actions .button--secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+}
+
+.back-link {
+  min-height: 2.75rem;
+  color: #215443;
+  font-weight: 650;
+  text-decoration: none;
+}
+
+.back-link:hover { text-decoration: underline; }
+
+.back-link:focus-visible {
+  outline: 2px solid #27634f;
+  outline-offset: 3px;
+}
+
+.back-arrow { flex: none; }
+
 .page-heading p, .feedback p { margin: 0; }
 
 h1 {

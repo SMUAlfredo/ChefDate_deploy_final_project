@@ -1,0 +1,15 @@
+import React from 'react';
+
+export function BackArrow() {
+  return (
+    <svg className="back-arrow" viewBox="0 0 24 24" width="20" height="20" fill="none"
+      stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"
+      aria-hidden="true" focusable="false">
+      <path d="M19 12H5m7-7-7 7 7 7" />
+    </svg>
+  );
+}
+
+export function BackLink({ href = '#', children = 'Back to home' }) {
+  return <a className="back-link" href={href}><BackArrow />{children}</a>;
+}

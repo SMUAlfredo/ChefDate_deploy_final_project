@@ -20,5 +20,13 @@
     <p>Sign in with your staff account to review reservations, assign chefs, and confirm bookings.</p>
   </div>
   {{ block.super }}
-  <p class="staff-login-return"><a href="{{ site_url }}">Back to ChefDate</a></p>
+  <p class="staff-login-return">
+    <a href="{{ site_url }}">
+      <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor"
+        stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">
+        <path d="M19 12H5m7-7-7 7 7 7" />
+      </svg>
+      Back to ChefDate
+    </a>
+  </p>
 {% endblock %}

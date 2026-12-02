@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { BackLink } from '../BackLink.jsx';
 import { BookingAddOns, useBookingAddOnDraft } from './BookingAddOns.jsx';
 import { BookingFields } from './BookingFields.jsx';
 import { BookingReview } from './BookingReview.jsx';
@@ -111,6 +112,7 @@ export function BookingForm({ hidden, preferredCuisine, preferredChef, onBrowseC
 
   return (
     <main id="booking" className="page" hidden={hidden}>
+      {!review && <BackLink />}
       <header className="page-heading">
         <h1>Request a booking</h1>
         <p>Tell us about your event and how we can reach you.</p>

@@ -1,4 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
+import { BackLink } from '../BackLink.jsx';
 import { getAccount, submitAccount } from './accountApi.js';
 import { CustomerBookingStatus } from './CustomerBookingStatus.jsx';
 import { CustomerProfile } from './CustomerProfile.jsx';
@@ -100,6 +101,7 @@ export function AccountPage({ statusPage }) {
 
   return (
     <main className="page">
+      <BackLink />
       <h1>{statusPage ? 'Booking status' : 'Your profile'}</h1>
       <section className="booking" aria-label={statusPage ? 'Your bookings' : 'Customer account'}>
         {errors.__all__ && <p className="feedback feedback--error" role="alert">{errors.__all__.join(' ')}</p>}
