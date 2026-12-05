@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: chefdate-demo-api
+    runtime: python
+    plan: free
+    rootDir: backend
+    buildCommand: uv sync --locked --no-dev && uv run --locked python manage.py collectstatic --noinput
+    startCommand: uv run --locked gunicorn config.wsgi:application --bind "0.0.0.0:$PORT"
+    envVars:
+      - key: DJANGO_SETTINGS_MODULE
+        value: config.settings_production
+      - key: DJANGO_SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: CHEFDATE_FRONTEND_ORIGIN
+        sync: false

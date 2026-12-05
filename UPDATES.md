@@ -2,6 +2,13 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-12-04 · Prepare the US-10 hosted demo
+
+- Added `render.yaml`, `backend/config/settings_production.py`, and `backend/config/production_headers.py` for Django on Render. Locked Gunicorn and WhiteNoise in `backend/pyproject.toml` and `backend/uv.lock`. Added `netlify.toml` and `frontend/netlify-proxy.mjs` so the React application can use its existing same-origin API calls in the hosted demo.
+- All 21 Django tests passed with `config.settings_test`. The locked npm install and Vite build passed, and the Netlify build helper generated the expected HTTPS rewrite. With placeholder deployment settings and isolated in-memory SQLite, static collection succeeded. The CSRF endpoint set a secure cookie and returned a non-cacheable response. A trusted-origin request reached booking validation, an untrusted origin and a missing token each returned 403, an untrusted host returned 400, and anonymous Admin access redirected to login.
+- Django's deployment check with placeholder settings reported only HSTS subdomain and preload warnings. The configuration applies HSTS to the service host. Reviewed the Gunicorn and WhiteNoise release notes and the scoped dependency diff.
+- Remaining work is to publish the deployment branch, identify the ChefDate project in Netlify and the Render service, and confirm the dedicated Neon demo database and its separate schema and runtime roles. Set `DATABASE_URL` to the runtime URL in Render, `CHEFDATE_FRONTEND_ORIGIN` to the exact Netlify HTTPS origin in Render, and `CHEFDATE_API_ORIGIN` to the Render HTTPS origin in Netlify. Apply migrations only to the verified demo target using the schema role. Verify the deployed catalogs, synthetic booking, staff review, secure cookies, and CSRF rejection over HTTPS. If deployment fails, restore the previous service configuration or deploy and assess any database rollback separately.
+
 ## 2026-11-26 · Verify the read-only add-on catalog
 
 - Reviewed the existing catalog implementation in `backend/catalog/add_ons.py`, `backend/catalog/add_on_views.py`, `backend/catalog/urls.py`, and `backend/catalog/test_add_ons.py`. `GET /api/catalog/add-ons/` returns `cleaning` at CAD 50.00 and `waitstaff` at CAD 80.00 with two-decimal price strings. The fixed prices are reusable by future server-side pricing.
