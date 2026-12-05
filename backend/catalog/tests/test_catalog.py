@@ -3,7 +3,7 @@ from io import StringIO
 from django.core.management import call_command
 from django.test import TestCase
 
-from .models import Chef, Cuisine
+from ..models import Chef, Cuisine
 
 
 class CatalogEndpointTests(TestCase):
@@ -56,3 +56,4 @@ class CatalogEndpointTests(TestCase):
         self.assertEqual(response['Allow'], 'GET')
         self.assertFalse(Cuisine.objects.exists())
         self.assertFalse(Chef.objects.exists())
+# VA

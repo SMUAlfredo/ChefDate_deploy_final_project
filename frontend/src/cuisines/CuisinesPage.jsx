@@ -103,3 +103,4 @@ export function CuisinesPage({ cuisineSlug, onOpenCuisine, onSelectChef }) {
     </main>
   );
 }
+// VA

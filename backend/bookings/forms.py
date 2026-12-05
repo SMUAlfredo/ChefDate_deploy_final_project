@@ -9,10 +9,12 @@ from .models import Booking
 
 
 class BookingForm(forms.ModelForm):
+    # Validates incoming booking fields and resolves an optional chef preference.
     allergy_notes = forms.CharField(required=False, max_length=1000, widget=forms.Textarea)
     preferred_chef_slug = forms.SlugField(required=False, max_length=50)
 
     class Meta:
+        # Lists the booking model fields that reservation requests may supply.
         model = Booking
         fields = (
             'customer_name',
@@ -26,6 +28,7 @@ class BookingForm(forms.ModelForm):
         )
 
     def clean_event_at(self):
+        # Convert the submitted event time to UTC and reject unrepresentable dates.
         try:
             return self.cleaned_data['event_at'].astimezone(timezone.utc)
         except OverflowError:
@@ -33,12 +36,14 @@ class BookingForm(forms.ModelForm):
             raise forms.ValidationError(message, code='invalid') from None
 
     def clean_preferred_chef_slug(self):
+        # Allow an omitted chef preference while rejecting an explicitly empty slug.
         slug = self.cleaned_data['preferred_chef_slug']
         if not slug and 'preferred_chef_slug' in self.data:
             raise forms.ValidationError('Enter a chef slug.', code='invalid')
         return slug
 
     def clean(self):
+        # Resolve the requested chef and require it to match the selected cuisine.
         cleaned_data = super().clean()
         slug = cleaned_data.get('preferred_chef_slug')
         cuisine_name = cleaned_data.get('cuisine_type')
@@ -61,6 +66,7 @@ class BookingForm(forms.ModelForm):
         return cleaned_data
 
     def json_field_errors(self):
+        # Reject unexpected JSON types and invalid Unicode before form coercion.
         errors = {}
         for field in self.fields:
             if field not in self.data:
@@ -73,10 +79,4 @@ class BookingForm(forms.ModelForm):
             elif isinstance(value, str) and re.search(r'[\ud800-\udfff]', value):
                 errors[field] = ['invalid']
         return errors
-
-    def error_codes(self):
-        return {
-            field: [error.code for error in errors]
-            for field, errors in self.errors.as_data().items()
-        }
 # VA

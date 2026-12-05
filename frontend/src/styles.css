@@ -37,13 +37,19 @@ body { margin: 0; }
 .site-nav li { color: #4e6158; }
 .site-nav small { display: block; }
 
-.site-nav a[aria-current] {
+.site-nav a {
   display: inline-block;
   padding: .35rem .65rem;
   border-radius: .4rem;
+  color: #215443;
+  box-shadow: inset 0 0 0 1px #aebeb4;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.site-nav a[aria-current], .site-nav a:hover {
   color: #fff;
   background: #215443;
-  font-weight: 700;
 }
 
 .site-nav a:focus-visible {
@@ -60,9 +66,26 @@ body { margin: 0; }
 .page-heading p, .feedback p { margin: 0; }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  gap: .65rem;
   margin: 0;
   color: #275746;
   font-weight: 750;
+}
+
+.brand__mark {
+  display: inline-grid;
+  place-items: center;
+  min-width: 2.65rem;
+  height: 2.65rem;
+  border-radius: .7rem;
+  color: #fff;
+  background: #173a2d;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: .9rem;
+  font-weight: 700;
+  line-height: 1;
 }
 
 h1 {
@@ -129,7 +152,7 @@ input, textarea {
 
 textarea { resize: vertical; }
 
-:is(input, textarea, button):focus-visible {
+:is(input, textarea, button, .button-link):focus-visible {
   outline: 2px solid #27634f;
   outline-offset: 2px;
 }
@@ -144,7 +167,7 @@ textarea { resize: vertical; }
 .field-hint { color: #51645b; }
 .field-error { color: #92232e; }
 
-button {
+button, .button-link {
   padding: .65rem 1.25rem;
   color: #fff;
   background: #215443;
@@ -154,8 +177,14 @@ button {
   cursor: pointer;
 }
 
-button:hover:not(:disabled) { background: #173e31; }
+button:hover:not(:disabled), .button-link:hover { background: #173e31; }
 button:disabled { opacity: .7; cursor: wait; }
+
+.button-link {
+  display: inline-block;
+  margin-top: .5rem;
+  text-decoration: none;
+}
 
 .feedback {
   margin: 0 0 1rem;

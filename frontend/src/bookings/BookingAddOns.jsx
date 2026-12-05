@@ -35,7 +35,7 @@ export function useBookingAddOnDraft() {
   return { ...draft, handleGuestCountChange, setQuantity, reset: () => setDraft(emptyDraft) };
 }
 
-export function BookingAddOns({ maxQuantity, quantities, onQuantityChange }) {
+export function useBookingAddOnCatalog() {
   const [addOns, setAddOns] = useState(null);
   const [unavailable, setUnavailable] = useState(false);
 
@@ -56,6 +56,12 @@ export function BookingAddOns({ maxQuantity, quantities, onQuantityChange }) {
     return () => controller.abort();
   }, []);
 
+  return { addOns, unavailable };
+}
+
+export function BookingAddOns({ catalog, maxQuantity, quantities, onQuantityChange }) {
+  const { addOns, unavailable } = catalog;
+
   return (
     <fieldset>
       <legend>Optional add-ons</legend>
@@ -64,7 +70,7 @@ export function BookingAddOns({ maxQuantity, quantities, onQuantityChange }) {
       {addOns?.length === 0 && <p role="status">No add-ons are available.</p>}
       {addOns?.length > 0 && (
         <>
-          <p className="field-hint">Each add-on unit covers up to {guestsPerAddOn} guests. Selections are for this draft only.</p>
+          <p className="field-hint">Each add-on unit covers up to {guestsPerAddOn} guests.</p>
           <p className="field-hint" role="status">
             {maxQuantity > 0 ? `Maximum per add-on for this booking: ${maxQuantity}.` : 'Enter the number of guests to choose add-ons.'}
           </p>
@@ -101,3 +107,4 @@ export function BookingAddOns({ maxQuantity, quantities, onQuantityChange }) {
     </fieldset>
   );
 }
+// VA

@@ -2,12 +2,195 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-12-05 - Prepare the full ChefDate repository for US-10 deployment
+
+- Merged the published main branch with the Render and Netlify configuration. This brings the maintained home page, customer account routes, booking review, checkout, and booking status into the deployment branch.
+- All 59 Django tests passed on isolated SQLite. The locked npm install, Vite build, and Netlify proxy generation passed.
+- The running demo remains on the earlier branch. Before switching the services, review and apply the pending booking migrations to the verified Neon demo target with the schema role. Verify the updated booking and account flows over HTTPS after switching Render and Netlify.
+
 ## 2026-12-04 · Prepare the US-10 hosted demo
 
 - Added `render.yaml`, `backend/config/settings_production.py`, and `backend/config/production_headers.py` for Django on Render. Locked Gunicorn and WhiteNoise in `backend/pyproject.toml` and `backend/uv.lock`. Added `netlify.toml` and `frontend/netlify-proxy.mjs` so the React application can use its existing same-origin API calls in the hosted demo.
 - All 21 Django tests passed with `config.settings_test`. The locked npm install and Vite build passed, and the Netlify build helper generated the expected HTTPS rewrite. With placeholder deployment settings and isolated in-memory SQLite, static collection succeeded. The CSRF endpoint set a secure cookie and returned a non-cacheable response. A trusted-origin request reached booking validation, an untrusted origin and a missing token each returned 403, an untrusted host returned 400, and anonymous Admin access redirected to login.
 - Django's deployment check with placeholder settings reported only HSTS subdomain and preload warnings. The configuration applies HSTS to the service host. Reviewed the Gunicorn and WhiteNoise release notes and the scoped dependency diff.
 - Remaining work is to publish the deployment branch, identify the ChefDate project in Netlify and the Render service, and confirm the dedicated Neon demo database and its separate schema and runtime roles. Set `DATABASE_URL` to the runtime URL in Render, `CHEFDATE_FRONTEND_ORIGIN` to the exact Netlify HTTPS origin in Render, and `CHEFDATE_API_ORIGIN` to the Render HTTPS origin in Netlify. Apply migrations only to the verified demo target using the schema role. Verify the deployed catalogs, synthetic booking, staff review, secure cookies, and CSRF rejection over HTTPS. If deployment fails, restore the previous service configuration or deploy and assess any database rollback separately.
+## 2026-12-01 - Share booking form error formatting
+
+- Moved the existing form error formatting from backend/bookings/forms.py to backend/bookings/json_request.py, and reused it in views.py and quote_views.py.
+- Combined the checkout form error responses while preserving the precedence of raw JSON field checks. Existing validation rules, response codes, and field names were preserved.
+- All 59 Django tests passed before and after on in-memory SQLite. Eight quote and checkout error examples matched their previous status codes and JSON payloads, and the diff check passed.
+- Ready for local review and commit.
+
+## 2026-12-01 - Consolidate catalog views and group backend tests
+
+- Moved the add-on and photo endpoints into catalog/views.py and updated catalog/urls.py. Verified that all three handler bodies, decorators, and URL patterns match the baseline.
+- Moved 11 test modules into tests packages under accounts, bookings, and catalog. Changed relative imports to match the new package level.
+- All 59 Django tests passed before and after the refactor on in-memory SQLite. The migration dry run reported no changes and the diff check passed.
+- This change is ready for local review. Deployment packaging is outside its scope.
+
+## 2026-12-01 - Complete the backend revision
+
+- Reviewed all 62 tracked Python files and completed the review in the five files under backend/accounts.
+- Verified identical Python syntax trees for the edited files. All 59 Django tests passed on in-memory SQLite, and the diff check passed.
+- Existing story and deployment follow-ups remain open.
+
+## 2026-12-01 - Project revision
+
+- Reviewed booking, catalog, and Django configuration files under backend, React source and startup files under frontend, and repository documentation.
+- All 59 Django tests passed using in-memory SQLite. The migration dry run found no changes. The locked npm install and Vite build passed, and all nine build files matched the baseline byte for byte. The diff check passed.
+- Existing story and deployment follow-ups remain open.
+
+## 2026-11-30 - Add the AAK ChefDate logo
+
+- Added the AAK monogram beside the ChefDate name in `frontend/src/SiteHeader.jsx` and styled it in `frontend/src/styles.css`.
+- Passed the locked npm install and production build. Edge verified the logo and Home and Account navigation at 375px and 1440px in the local preview. Hosted verification remains pending.
+
+## 2026-11-30 - Add customer login and signup
+
+- Added sign-in, signup, and sign-out to the existing Django session flow in `backend/accounts/` and wired the account API in `backend/config/urls.py`. Django validates registration and hashes passwords. Account writes require CSRF, and the session response returns only the current username.
+- Added `frontend/src/accounts/AccountPage.jsx` and `accountApi.js`. Wired the Account link and the login and signup routes in `frontend/src/SiteHeader.jsx` and `App.jsx`. The signed-in page links to the existing booking status page.
+- Passed the locked npm install, production build, and all 59 Django tests with in-memory SQLite. Edge verified mobile signup, failed and successful login, sign-out, session persistence, the status link, and the existing guest booking and lookup flow.
+- Public deployment remains unverified. The rate limiter uses Django's configured cache. A multi-worker deployment needs a shared cache for a limit across workers.
+
+## 2026-11-30 - Restore the public homepage
+
+- Restored the previous homepage in `frontend/src/HomePage.jsx` and scoped its styles in `frontend/src/homePage.css`. Updated `frontend/src/App.jsx` and `frontend/src/SiteHeader.jsx` to show the homepage at the root and add a Home link beside the existing navigation.
+- Passed the locked npm install, production build, and all 55 Django tests under `config.settings_test`. Edge verified the homepage at 375px and 1440px, image loading, both booking buttons, cuisine and chef selection, draft retention, server quote, simulated payment, guest status lookup, and the direct booking link. Browser data used a synthetic catalog and in-memory SQLite.
+- Reviewed the integration on `feature/restore-homepage` against Alfredo's `main`. Publishing to GitHub remains pending.
+
+## 2026-11-30 - Document backend functions and classes
+
+- Added visible Python comments to 36 operational functions and 28 classes across the booking, catalog, configuration, and startup modules. Replaced dated Django migration headers with comments explaining what each migration does.
+- All 55 Django tests passed on in-memory SQLite. The migration dry run reported no changes. The Python and migration logic is unchanged.
+
+## 2026-11-30 · Document operational Python functions
+
+- Added or clarified function docstrings in 20 Python files under `backend/bookings/`, `backend/catalog/`, `backend/config/settings.py`, and `backend/start_local.py`. Confirmed all 36 operational functions are documented, including the existing management entry point. Test files and migrations were unchanged.
+- Compared Python syntax trees with function docstrings removed to verify the changes are documentation-only. All 55 Django tests passed on in-memory SQLite and the migration dry run reported no changes.
+
+## 2026-11-30 · Restore the Profile navigation placeholder
+
+- Restored the Profile placeholder in `frontend/src/SiteHeader.jsx` and its styles in `frontend/src/styles.css` as the team's future integration point. The booking quote, receipt and status changes were unaffected. Profile pages and authentication remain separate work.
+- Passed the locked npm install and Vite build in an isolated copy. Verified that the resulting JavaScript and CSS include the restored placeholder and styles.
+
+## 2026-11-30 · Restore current booking tax, receipt and status in local development
+
+- Found that the running Django process predated the tax and booking-code changes. It returned a CAD 358.23 untaxed quote and HTTP 404 for the status route. Restarted local Django with reload enabled and relaunched Vite. Through the active Neon-backed application, verified CAD 50.15 tax, CAD 408.38 total, and the expected guest HTTP 401. No booking was written to Neon.
+- Updated `frontend/src/bookings/bookingApi.js` to derive tax from the server total, subtotal and fee, reject inconsistent quotes, validate the receipt code, and distinguish a missing lookup route from an invalid code. Updated `BookingForm.jsx` and `BookingStatus.jsx` so an incomplete receipt shows a code message and the guest input remains available if account status fails. Styled the navigation and receipt links in `frontend/src/styles.css`.
+- The isolated locked npm install and Vite build passed. Node checks covered current and pre-tax quote shapes, acknowledgement validation and lookup error handling. Chrome on in-memory SQLite verified the guest input after an account-route failure, visible button styling, a new booking code, Pending and Confirmed lookup, and automatic signed-in status.
+- Removed the inactive Profile placeholder in `frontend/src/SiteHeader.jsx` and its unused styles from `frontend/src/styles.css`. Rebuilt and repeated the isolated browser check. Stopped the previous background development servers, verified that `npm run dev` starts Django and Vite with the Neon-backed catalog and quote, and verified that stopping the test frees ports 8000 and 5173.
+
+## 2026-11-30 · Apply booking-code migration to Neon development
+
+- Matched the configured PostgreSQL endpoint to the previously verified Neon `development` branch and `neondb`, confirmed TLS verification and migration-role permissions, and found only `bookings.0005_booking_code_and_owner` pending. The migration file was unchanged.
+- Applied `0005` in one transaction. Verified the nullable booking-code digest and owner columns, the unique digest constraint, the account foreign key, and all six existing reservation rows. After commit, the migration plan was empty. Read-only Django checks verified catalog access and rejection of unauthorized status reads and invalid codes. No test booking was written to Neon.
+- All 55 Django tests passed in memory and model state matched the migrations. Public hosting and any distinct deployment database still require separate verification.
+
+## 2026-11-30 · Add booking status by private code or account
+
+- Updated `backend/bookings/models.py`, `booking_persistence.py`, `views.py` and migration `0005_booking_code_and_owner.py` to generate a private code, store its unique digest, and save an authenticated Django account as the owner. The numeric booking ID stays in the existing response body and the code is returned once in a response header.
+- Added `status_access.py`, `status_views.py`, `urls.py` wiring and `test_status.py`. A CSRF-protected guest lookup returns an allowlisted record for the code. The account endpoint filters by the authenticated owner. Both paths exclude contact details, street address and allergy notes, and send no-store responses.
+- Added the status page and connected `frontend/src/App.jsx`, `SiteHeader.jsx`, `bookings/BookingStatus.jsx`, `BookingForm.jsx` and `bookingApi.js`. Updated the local English Word guide with account integration and migration notes. The login and staff pages remain separate work.
+- Passed 55 Django tests on in-memory SQLite and the migration consistency check. Migration 0005 forward, reverse and reapply preserved an existing synthetic booking. The locked npm install, build and Chrome checks passed for guest code lookup, Pending and Confirmed, and automatic authenticated lookup. No Neon schema change or data write was made. Existing reservations have no retroactive code or owner.
+
+## 2026-11-30 · US-07 and US-08 Add tax to the booking review and simulated payment
+
+- Updated `backend/bookings/pricing.py`, `quote_views.py` and `frontend/src/bookings/BookingReview.jsx` to apply 14% tax to the subtotal plus the platform fee, round it to cents, and show it before the estimated total. The existing snapshot and simulated payment store the new total. Earlier amounts are preserved. The change requires no migration.
+- Updated the pricing, quote, booking snapshot and simulated-payment assertions in `backend/bookings/`. All 52 Django tests passed and the migration dry run reported no changes. An isolated npm install and Vite build passed. Chrome on in-memory SQLite verified CAD 50.15 tax and a CAD 408.38 estimate for six guests with both add-ons, then saved one simulated payment for CAD 408.38. Neon was untouched.
+- Updated the local English Word guide with the calculation and a final handoff for account creation, sign-in, profile editing, customer booking status and staff-only confirmation. Verified 13 linked sections and 64 source excerpts. Those account and staff pages remain for the team to implement.
+
+## 2026-11-30 · Review checkout and validate booking acknowledgements
+
+- Reviewed the frontend checkout, Django request validation, CSRF, quote calculation, atomic persistence, catalog reads and Admin permissions. Simplified submission wiring in `frontend/src/bookings/BookingForm.jsx` and required a positive safe integer booking ID before displaying success in `bookingApi.js`. Updated `CONTRIBUTING.md` to use the current application on `main`.
+- All 52 Django tests passed in memory. The locked npm install and Vite build passed in an isolated copy. Chrome at 375 pixels verified that a malformed HTTP 201 preserves the draft without retrying, and that a valid simulated checkout saves exactly one Pending booking and matching payment. No Neon writes were made.
+- Django's deployment check under isolated development settings reported six warnings covering HTTPS, HSTS, secure cookies, debug and allowed hosts. Public deployment settings and verification remain pending.
+
+## 2026-11-30 · US-05 and US-08 Submit bookings through simulated payment
+
+- Updated `frontend/src/bookings/BookingForm.jsx` so the only form submission action opens Review booking, including when the user presses Enter. Updated `BookingReview.jsx` and `bookingReview.css` so the review offers only Back and Simulate payment.
+- Back preserves the draft and restores focus. Simulate payment requires a current quote and sends `simulate_payment: true` in one request. The existing API saves the Pending booking and its simulated payment together, and the frontend shows the booking ID after success.
+- Passed the locked npm install and Vite build in an isolated frontend copy. In Chrome at 375 pixels with in-memory SQLite, verified that a missing chef or failed quote blocked submission, Back preserved the draft, and repeated clicks on Simulate payment saved exactly one booking and one matching CAD 358.23 simulated payment. Neon was untouched.
+
+## 2026-11-30 · Document Neon onboarding for collaborators
+
+- Updated `CONTRIBUTING.md` with Neon access and role selection, private configuration, a read-only connection check, migration-plan review, combined startup, and REQ-07 confirmation steps. The published checklist uses placeholders.
+- Ran the documented PostgreSQL reachability check and verified an empty migration plan against the configured Neon development database. No schema or data was changed. Collaborator confirmations remain pending until each person reports their own result.
+- Expanded the private English Word guide with 12 linked sections, 60 source excerpts checked against Git, a walkthrough of the local launcher, and the verified Neon connection command. Validated the Word package and kept it local. Word rendering was not checked.
+
+## 2026-11-30 · Start Django with the local booking frontend
+
+- Found that the running Vite server returned HTTP 502 because Django was absent on port 8000. Read-only checks of the configured Neon database found six cuisines, 18 chefs, six photos, and the booking and sequence privileges required for inserts.
+- Updated `frontend/package.json`, added `frontend/scripts/start-local.mjs` and `backend/start_local.py`, and documented startup in `README.md` and `CONTRIBUTING.md`. The combined command starts Django, waits for the catalog, and then starts Vite. The standalone Vite command remains available.
+- All 52 Django tests passed on in-memory SQLite. The locked frontend install and build passed in an isolated copy. Through the launcher and Vite proxy, an isolated SQLite integration check verified catalog and CSRF responses, a rejected POST without a token, an HTTP 201 booking with a simulated payment, and release of both ports. The temporary test database was still open when the test harness attempted cleanup.
+- Restored the running local frontend and checked the Neon-backed catalog, JPEG, CSRF token and CAD 339.25 quote through Vite. No live booking or schema change was made.
+
+## 2026-11-30 · Prepare the private ChefDate technical guide
+
+- Created the local, editable `ChefDate - Guia tecnica.docx` with the backend file inventory, database relationships, migration and catalog setup, Neon connection settings with placeholders, and the React booking flow.
+- Reviewed the guide against source and the recorded Neon development result. Validated all six Word package XML parts, the eight sections, and the absence of live credential values and test code in the guide. No application source or database changes were made. Word rendering and public hosting were not verified in this task.
+- Published the pending Neon verification history on `feature/simulated-payment` and matched its remote head to `e11bceb`. The private guide stays local. Public deployment verification remains pending.
+
+## 2026-11-26 · Verify the Neon development booking smoke test
+
+- Matched Django's PostgreSQL endpoint to the confirmed ChefDate `development` branch in Neon Console. Applied the five reviewed migrations to `neondb` in one transaction and verified that the applied history was consistent and the migration plan was empty.
+- Seeded six demo cuisines and 18 chefs and imported six cuisine JPEGs in one transaction. Verified the expected catalog prices and that the stored photos matched the source files.
+- Verified in local Chrome that Simulate payment returned HTTP 201 and booking ID `6` for the only smoke-test booking. The saved booking was Pending, with `demo-neha-sen`, Cleaning, Waitstaff, a CAD 339.25 snapshot, and a successful simulated payment for CAD 339.25. The booking remains in place for later cleanup.
+- The initial browser attempt left no booking. Verified the database before retrying and removed all temporary runtime permissions and logins used for the smoke test. The 52-test Django suite ran separately on in-memory SQLite.
+
+## 2026-11-26 · Check the existing Neon database before the smoke test
+
+- Confirmed that Django loads the existing Neon PostgreSQL configuration from `backend/.env` with no shell override and requires TLS server verification. `SELECT 1`, `showmigrations`, and `migrate --plan` ran on `neondb` with read-only transactions. The migration graph had no conflicts, and applied dependencies were consistent.
+- The live plan lists, in order, `catalog.0001_initial_catalog`, `bookings.0002_preferred_chef`, `bookings.0003_booking_price_snapshot`, `bookings.0004_simulated_payment`, and `catalog.0003_cuisine_photo`. Console target verification, schema changes, catalog validation, and the single smoke booking are pending.
+- Compared the Neon Console screenshot to Django's effective settings. The `production` branch screenshot shows the same database name but a different compute hostname. The write target remains unverified.
+- All 52 Django tests passed using `config.settings_test` on in-memory SQLite. The isolated React build passed with `npm ci --offline` and `npm run build`.
+
+## 2026-11-26 · US-08 simulated payment in booking review
+
+- Updated `frontend/src/bookings/BookingReview.jsx` and `bookingReview.css` to show the current Django estimate beside Simulate payment. The action requires a chef and a successful quote for the current draft. Ordinary booking stays available when its selections are valid.
+- Updated `BookingForm.jsx` to submit the draft with `simulate_payment: true` through the existing booking client. Both actions are disabled during submission. Success shows the ID, Pending status, and that no payment was charged. Rejections preserve the draft, and failed acknowledgements prompt the user to check the booking before trying again.
+- Passed `npm ci --offline` and `npm run build` in an isolated frontend copy. In Chrome at 375 pixels with seeded Django and in-memory SQLite, verified quote freshness, a single Pending booking with a matching confirmation ID and CAD 339.25 payment and snapshot, an ordinary booking without a payment, and draft retention after a rejection. Simulating a lost acknowledgement after the database write caused no automatic retry.
+
+## 2026-11-26 · US-08 simulated booking payment
+
+- Updated `backend/bookings/views.py` and added `payment_validation.py` to accept the optional JSON boolean `simulate_payment`. A simulation requires a valid chef and accepts booking details and selections only. The server calculates the amount, and the booking remains Pending with the existing `201` response. Omitted and false flags retain the ordinary booking behavior.
+- Added `SimulatedPayment` in `models.py` and migration `0004_simulated_payment.py`. Updated `booking_persistence.py` to record the simulated outcome and its CAD amount in the same transaction as the booking and price snapshot.
+- Added `test_simulated_payment.py`. All 52 Django tests passed with `config.settings_test` on in-memory SQLite. Tests verified the CAD 339.25 payment, rejected requests and CSRF enforcement, and rollback of the booking and snapshot on a payment write failure. `makemigrations --check --dry-run` found no changes. Applying, reversing, and reapplying the migration preserved an existing booking and snapshot. React checkout and payment-result display remain pending.
+
+## 2026-11-26 · US-07 price additional chef guests
+
+- Added the five-guest base-price policy to `frontend/src/cuisines/CuisineChefs.jsx`. Updated `frontend/src/bookings/BookingReview.jsx` and `bookingApi.js` to send the guest count when requesting a quote.
+- Updated `backend/bookings/pricing.py`, `quote_forms.py`, `quote_views.py`, and `views.py` to add 10% of the chef's base price per guest above five. Django rounds the adjusted chef price to cents before applying the platform fee. Quotes that omit the guest count retain base pricing. Bookings store the adjusted price in the existing snapshot.
+- All 45 Django tests passed on in-memory SQLite, including added checks in `test_pricing.py`, `test_quote.py`, and `test_booking_pricing.py`. The frontend install and build passed. In Chrome at 375 pixels with seeded Django and in-memory SQLite, verified the picker notice, quotes of CAD 339.25, CAD 358.23, and CAD 377.20 for five, six, and seven guests with `demo-neha-sen` and both add-ons, and a matching Pending snapshot at seven guests. Simulated payment remains pending.
+
+## 2026-11-26 · US-07 submit selected booking add-ons
+
+- Updated `frontend/src/bookings/BookingForm.jsx` and `BookingReview.jsx` to send the same add-on slugs for quotes and booking requests. The form and review require a chef when add-ons are selected. Django add-on and chef field errors return the user to the intact draft. Successful requests display the booking ID and Pending status.
+- Kept the quantity controls and five-guest coverage note in `BookingAddOns.jsx`. Removed draft-only wording and explained on both screens that the quote and booking request include one unit per selected service. Removed the unused quote hint rule from `bookingReview.css`.
+- Passed `npm ci --offline` and `npm run build` in an isolated frontend copy. In Chrome with Django on in-memory SQLite, matched the confirmation ID for `demo-neha-sen` and both add-ons to a Pending booking and its CAD 339.25 snapshot. Verified matching quote and booking selections, draft retention after real Django add-on and chef rejections, successful retry, and the no-chef flow after removing extras. Simulated payment remains pending.
+
+## 2026-11-26 · US-07 save booking price snapshots
+
+- Updated `backend/bookings/views.py` to accept optional `add_on_slugs` and require a valid chef when the selection is nonempty. `add_on_validation.py`, `quote_forms.py`, `quote_views.py`, and `pricing.py` share the quote and booking validation and charge formatting. Django recalculates prices from the catalog and retains the Pending status and `201` booking ID response.
+- Added `BookingPriceSnapshot` in `models.py`, migration `0003_booking_price_snapshot.py`, and `booking_persistence.py` to save the selected slugs, charges, and CAD totals in the same transaction as the booking. Requests without a chef still create unpriced bookings.
+- Added `test_booking_pricing.py`. All 39 Django tests passed on in-memory SQLite with `config.settings_test`. They verified the CAD 339.25 snapshot, unchanged prices after catalog edits, field errors for invalid selections, rollback on a snapshot write failure, and the original no-chef flow. `makemigrations --check --dry-run` found no changes. A separate SQLite check verified that applying, reversing, and reapplying the migration preserved an existing booking. React submission wiring remains pending.
+
+## 2026-11-26 · US-05 and US-07 booking review and price preview
+
+- Added `frontend/src/bookings/BookingReview.jsx` and `bookingReview.css`. Updated `BookingForm.jsx` to validate required fields before review, keep the draft mounted for editing, and leave booking submission available from both screens. The review lists contact and event details, cuisine, chef, and add-on quantities.
+- Updated `BookingAddOns.jsx` to share the catalog display names and `bookingApi.js` to request fresh quotes through the existing CSRF flow. The quote covers one unit per selected add-on slug. Draft add-on selections are for preview only.
+- Passed `npm ci --offline` and `npm run build` in an isolated frontend copy. In Chrome at 375 pixels with Django and in-memory SQLite, verified required fields, the CAD 339.25 quote for `demo-neha-sen` with both add-ons, full draft retention, refresh to CAD 281.75 after removing Cleaning, and the failed-quote and no-chef paths. The booking count stayed at zero throughout review and increased only after explicit submission. Simulated payment, checkout, and price persistence remain pending.
+
+## 2026-11-26 · US-07 read-only booking quote endpoint
+
+- Registered `POST /api/bookings/quote/` in `backend/bookings/urls.py`. Added `quote_forms.py` and `quote_views.py` to validate the selections, resolve the chef, and return the server-calculated CAD breakdown as two-decimal strings. The existing CSRF middleware applies to the quote route.
+- Extracted the JSON body checks into `backend/bookings/json_request.py` and reused them in `views.py`. The booking creation route accepts requests with or without a chef preference.
+- Added `backend/bookings/test_quote.py`. All 32 Django tests passed on in-memory SQLite with `config.settings_test`. The tests verified the CAD 339.25 quote, chef-only pricing, invalid selections, CSRF, and the unchanged booking count. React integration and price persistence remain pending.
+
+## 2026-11-26 · US-07 booking price calculation
+
+- Added `backend/bookings/pricing.py` to calculate a CAD price breakdown from the selected chef's stored price and the fixed catalog prices. It rejects unknown and duplicate add-on slugs and rounds the 15% platform fee to cents with `ROUND_HALF_UP`.
+- Added `backend/bookings/test_pricing.py` to cover chef-only pricing, both add-ons, a half-cent fee, and invalid selections. All 26 Django tests passed with `config.settings_test` on in-memory SQLite, including the existing booking and catalog tests.
+- Endpoint integration, React integration, and price persistence remain pending.
 
 ## 2026-11-26 · Verify the read-only add-on catalog
 
@@ -250,3 +433,4 @@ Entries are listed newest first. Each entry summarizes the change, the relevant 
 - Created `.gitignore` to exclude `.env`, `.venv/`, `__pycache__/`, and `db.sqlite3`.
 - `uv run python manage.py check` passed. The Django welcome page returned HTTP 200 at `http://127.0.0.1:8000/`. Git confirmed all four ignore rules.
 - The Neon PostgreSQL connection, database migrations, frontend, and deployment are pending.
+<!-- VA -->
