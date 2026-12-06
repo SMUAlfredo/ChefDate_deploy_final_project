@@ -26,3 +26,59 @@
 .staff-bookings__list li {
   border-top: 1px solid #d6e2dc;
 }
+
+.staff-bookings__disclosure {
+  margin-block: -.3rem .65rem;
+  margin-inline-start: 1.45rem;
+}
+
+.staff-bookings .staff-bookings__details-toggle {
+  width: auto;
+  padding: .3rem .55rem;
+  color: #215443;
+  background: #edf3ef;
+  font-size: .875rem;
+}
+
+.staff-bookings .staff-bookings__details-toggle:hover:not(:disabled) {
+  background: #dce9e0;
+}
+
+.staff-bookings__details {
+  display: grid;
+  gap: .6rem 1rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  margin-block: .65rem 0;
+  padding: .75rem;
+  background: #f5f8f6;
+  border-radius: .4rem;
+}
+
+.staff-bookings__details dt {
+  font-weight: 600;
+}
+
+.staff-bookings__details dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.staff-bookings__decision {
+  margin-block-end: 1rem;
+  padding: 1rem;
+  border: 1px solid #d6e2dc;
+  border-radius: .4rem;
+}
+
+.staff-bookings__decision h3 {
+  margin-top: 0;
+}
+
+.staff-bookings__decision > div + div {
+  margin-top: .75rem;
+}
+
+.staff-bookings__message-options {
+  margin-bottom: .75rem;
+}

@@ -2,6 +2,32 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-12-06 - US-06 and US-10 release verification
+
+- Completed the staff detail response and UI with the stored pricing breakdown and simulated payment result. Fixed the relation alias used to read the payment outcome. Booking details stay limited to authorized staff and use non-cacheable responses.
+- Hardened the administrator provisioning command against password prompts that would echo input. Updated `DEPLOYMENT.md` with the Neon migration order, hosted administrator setup, runtime permissions, manual Render and Netlify deploy steps, and the hosted smoke test.
+- Passed 67 Django tests on in-memory SQLite, the migration consistency check, static asset collection, the locked npm build, Netlify proxy generation, and Edge checks at 375 px and 1440 px. With production Django settings and an isolated PostgreSQL 17 database over verified TLS, exercised a legacy booking and the new migration, checkout with a runtime role, authorized detail reads, denied unauthorized requests, stale-batch rollback, and persistent confirmation and cancellation after reconnecting. The deployment check reported the existing HSTS subdomain and preload warnings.
+- The local demo password is rejected by Django's password validators and stays in the ignored local credential file. Hosted activation remains pending because the Neon, Render, and Netlify accounts are unavailable from this workspace.
+
+## 2026-12-06 - US-06 expand individual pending booking details
+
+- Added a compact View details button to each pending row in `frontend/src/staff/`. Details load on demand, and expanding or closing a row preserves the booking selection.
+- Added a protected, non-cacheable detail route in `backend/bookings/urls.py` and `staff_views.py`. The summary stays compact and the detail response includes only approved contact, event, chef, add-on, allergy, and total fields.
+- Passed all 66 Django tests on in-memory SQLite, the locked npm install, and the Vite build. Edge verified the button placement, independent disclosure, and unchanged selection at 375 px and 1440 px. The local demo is running with the change for review.
+
+## 2026-12-06 - US-06 decision messages and admin navigation
+
+- Updated the booking decision API, customer status response, and staff and customer React views to accept an optional shared message or individual messages for confirmations and cancellations. Migration `0007_booking_confirmation_message` adds confirmation messages and preserves existing cancellation reasons.
+- Updated `App.jsx`, `SiteHeader.jsx`, and `AccountPage.jsx` so the navigation shows Admin before Home for sessions with the booking management permission.
+- Passed all 65 Django tests on in-memory SQLite, the migration consistency check, the locked npm install, the Vite build, and Edge checks at 375 px with synthetic records. Verified Admin visibility after sign-in and refresh, its removal after sign-out, denial for customers, and correct messages for a shared confirmation and individual cancellations.
+- Backed up and migrated the isolated local demo database, preserving existing decisions, and added four new synthetic pending bookings for review. Updated `DEPLOYMENT.md` for migration `0007`. Hosted release remains pending.
+
+## 2026-12-06 - Move password visibility into the input
+
+- Updated `frontend/src/accounts/AccountPage.jsx` and added `frontend/src/accounts/accountFields.css` to place a compact, accessible eye toggle inside the sign-in and signup password fields.
+- Passed the locked npm install, Vite build, and Edge checks at 375 px and 1440 px. Verified placement, keyboard activation with Space, mouse toggling, and preservation of typed values.
+- The running local demo includes the change and is ready for review before deployment.
+
 ## 2026-12-06 - US-06 booking administration and US-10 redeploy preparation
 
 - Added password visibility controls for sign-in and both signup password fields in `frontend/src/accounts/AccountPage.jsx`. Connected the authenticated account and React router to `frontend/src/staff/`.

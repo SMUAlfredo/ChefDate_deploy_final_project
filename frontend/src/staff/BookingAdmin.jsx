@@ -1,4 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { BookingDecisionForm } from './BookingDecisionForm.jsx';
+import { PendingBookingDetails } from './PendingBookingDetails.jsx';
 import { decideBookings, loadPendingBookings } from './bookingAdminApi.js';
 import './bookingAdmin.css';
 
@@ -12,8 +14,7 @@ export function BookingAdmin() {
   const activeRequest = useRef(null);
   const [result, setResult] = useState({ type: 'loading' });
   const [selected, setSelected] = useState([]);
-  const [cancelling, setCancelling] = useState(false);
-  const [reason, setReason] = useState('');
+  const [decisionStatus, setDecisionStatus] = useState(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
@@ -38,17 +39,21 @@ export function BookingAdmin() {
     setSelected((previous) => checked ? [...previous, id] : previous.filter((item) => item !== id));
   }
 
-  async function applyDecision(status) {
+  async function applyDecision(reasons) {
     if (busy || selected.length === 0) return;
+    const status = decisionStatus;
     const { signal } = activeRequest.current;
     setBusy(true);
     setMessage('');
     setError('');
     try {
-      const decision = await decideBookings(selected, status, status === 'cancelled' ? reason : '', signal);
+      const decision = await decideBookings(selected, status, reasons, signal);
+      if (decision.type === 'too-large') {
+        setError('The messages exceed the request limit. Shorten them or select fewer bookings.');
+        return;
+      }
       setSelected([]);
-      setCancelling(false);
-      setReason('');
+      setDecisionStatus(null);
       if (decision.type === 'conflict') {
         setResult({ type: 'loading' });
         setError('The pending list changed. Review it and select the bookings again.');
@@ -85,25 +90,23 @@ export function BookingAdmin() {
             <fieldset disabled={busy} className="staff-bookings">
               <legend className="staff-bookings__legend">Select bookings</legend>
               <div className="staff-bookings__actions">
-                <button type="button" disabled={!selected.length || cancelling} onClick={() => applyDecision('confirmed')}>
+                <button type="button" disabled={!selected.length || !!decisionStatus} onClick={() => setDecisionStatus('confirmed')}>
                   Confirm selected
                 </button>
-                <button type="button" disabled={!selected.length || cancelling} onClick={() => setCancelling(true)}>
+                <button type="button" disabled={!selected.length || !!decisionStatus} onClick={() => setDecisionStatus('cancelled')}>
                   Cancel selected
                 </button>
               </div>
-              {cancelling && (
-                <div className="staff-bookings__cancellation">
-                  <label htmlFor="cancellation-reason">Reason for the customer (optional, 250 characters)</label>
-                  <textarea id="cancellation-reason" maxLength={250} value={reason} onChange={(event) => setReason(event.target.value)} />
-                  <div className="staff-bookings__actions">
-                    <button type="button" disabled={!selected.length} onClick={() => applyDecision('cancelled')}>Confirm cancellation</button>
-                    <button type="button" onClick={() => { setCancelling(false); setReason(''); }}>Back</button>
-                  </div>
-                </div>
+              {decisionStatus && (
+                <BookingDecisionForm
+                  status={decisionStatus}
+                  bookings={bookings.filter((booking) => selected.includes(booking.id))}
+                  onSubmit={applyDecision}
+                  onBack={() => setDecisionStatus(null)}
+                />
               )}
               <label className="staff-bookings__option">
-                <input ref={selectAll} type="checkbox" checked={allSelected} onChange={(event) => {
+                <input ref={selectAll} type="checkbox" checked={allSelected} disabled={!!decisionStatus} onChange={(event) => {
                   setSelected(event.target.checked ? bookings.map((booking) => booking.id) : []);
                 }} />
                 Select all pending bookings ({bookings.length})
@@ -112,7 +115,7 @@ export function BookingAdmin() {
                 {bookings.map((booking) => (
                   <li key={booking.id}>
                     <label className="staff-bookings__option">
-                      <input type="checkbox" checked={selected.includes(booking.id)}
+                      <input type="checkbox" checked={selected.includes(booking.id)} disabled={!!decisionStatus}
                         onChange={(event) => toggleBooking(booking.id, event.target.checked)} />
                       <span>
                         <strong>#{booking.id} · {booking.customer_name}</strong>
@@ -120,6 +123,7 @@ export function BookingAdmin() {
                         {eventTime.format(new Date(booking.event_at))} Halifax · {booking.cuisine_type} · {booking.guest_count} guests
                       </span>
                     </label>
+                    <PendingBookingDetails bookingId={booking.id} />
                   </li>
                 ))}
               </ul>

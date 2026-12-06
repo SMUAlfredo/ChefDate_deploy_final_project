@@ -16,6 +16,9 @@ function BookingStatusDetails({ booking }) {
         {booking.status === 'cancelled' && booking.cancellation_reason && (
           <div><dt>Cancellation reason</dt><dd>{booking.cancellation_reason}</dd></div>
         )}
+        {booking.status === 'confirmed' && booking.confirmation_message && (
+          <div><dt>Confirmation message</dt><dd>{booking.confirmation_message}</dd></div>
+        )}
         <div><dt>Event date and time</dt><dd>{eventTimeFormat.format(new Date(booking.event_at))}</dd></div>
         <div><dt>Guests</dt><dd>{booking.guest_count}</dd></div>
         <div><dt>Cuisine</dt><dd>{booking.cuisine_type}</dd></div>

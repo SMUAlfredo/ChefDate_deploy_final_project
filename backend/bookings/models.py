@@ -43,6 +43,7 @@ class Booking(models.Model):
         default=BookingStatus.PENDING,
     )
     cancellation_reason = models.CharField(max_length=250, blank=True, editable=False)
+    confirmation_message = models.CharField(max_length=250, blank=True, editable=False, default='', db_default='')
 
     class Meta:
         # Enforces the minimum guest count and valid booking statuses in the database.

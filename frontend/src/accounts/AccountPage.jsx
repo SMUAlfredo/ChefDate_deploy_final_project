@@ -1,41 +1,54 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { bookingAdminHref } from '../staff/bookingAdminApi.js';
 import { bookingStatusHref } from '../bookings/BookingStatus.jsx';
-import { getAccount, submitAccount } from './accountApi.js';
+import { submitAccount } from './accountApi.js';
+import './accountFields.css';
 
 export const loginHref = '#/login';
 export const signupHref = '#/signup';
 
 function AccountField({ name, label, type = 'text', autoComplete, errors, maxLength }) {
   const [visible, setVisible] = useState(false);
+  const isPassword = type === 'password';
   const errorId = errors?.length ? name + '-error' : undefined;
   return (
     <div>
       <label htmlFor={name}>{label}</label>
-      <input
-        id={name}
-        name={name}
-        type={type === 'password' && visible ? 'text' : type}
-        autoComplete={autoComplete}
-        maxLength={maxLength}
-        required
-        spellCheck={type === 'password' ? false : undefined}
-        autoCapitalize={type === 'password' ? 'none' : undefined}
-        aria-invalid={errorId ? true : undefined}
-        aria-describedby={errorId}
-      />
-      {type === 'password' && (
-        <button type="button" aria-controls={name} onClick={() => setVisible(!visible)}>
-          {visible ? 'Hide' : 'Show'} {label.toLowerCase()}
-        </button>
-      )}
+      <div className={isPassword ? 'password-field' : undefined}>
+        <input
+          id={name}
+          name={name}
+          type={isPassword && visible ? 'text' : type}
+          autoComplete={autoComplete}
+          maxLength={maxLength}
+          required
+          spellCheck={isPassword ? false : undefined}
+          autoCapitalize={isPassword ? 'none' : undefined}
+          aria-invalid={errorId ? true : undefined}
+          aria-describedby={errorId}
+        />
+        {isPassword && (
+          <button
+            className="password-field__toggle"
+            type="button"
+            aria-controls={name}
+            aria-label={`${visible ? 'Hide' : 'Show'} ${label.toLowerCase()}`}
+            onClick={() => setVisible((current) => !current)}
+          >
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M2 12s3.5-6 10-6 10 6 10 6-3.5 6-10 6-10-6-10-6Z" />
+              <circle cx="12" cy="12" r="2.5" />
+              {visible && <path d="m4 4 16 16" />}
+            </svg>
+          </button>
+        )}
+      </div>
       {errorId && <p id={errorId} className="field-error">{errors.join(' ')}</p>}
     </div>
   );
 }
 
-export function AccountPage({ signingUp }) {
-  const [account, setAccount] = useState(undefined);
+export function AccountPage({ signingUp, account, sessionError, onAccountChange }) {
   const [errors, setErrors] = useState({});
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
@@ -44,11 +57,6 @@ export function AccountPage({ signingUp }) {
 
   useEffect(() => {
     heading.current.focus();
-    const controller = new AbortController();
-    getAccount(controller.signal).then(setAccount).catch(() => {
-      if (!controller.signal.aborted) setMessage('Could not check your session. Reload to try again.');
-    });
-    return () => controller.abort();
   }, []);
 
   async function handleSubmit(event) {
@@ -65,8 +73,8 @@ export function AccountPage({ signingUp }) {
         setErrors(result.errors);
       } else {
         form.reset();
-        setAccount(result);
-        heading.current.focus();
+        onAccountChange(result);
+        heading.current?.focus();
       }
     } catch {
       setMessage('Could not complete the request. Reload the page before trying again.');
@@ -80,8 +88,8 @@ export function AccountPage({ signingUp }) {
     setMessage('');
     try {
       await submitAccount('sign-out', {});
-      setAccount(null);
-      heading.current.focus();
+      onAccountChange(null);
+      heading.current?.focus();
     } catch {
       setMessage('Could not sign out. Reload the page before trying again.');
     } finally {
@@ -93,7 +101,8 @@ export function AccountPage({ signingUp }) {
     <main className="page">
       <h1 ref={heading} tabIndex={-1}>{account ? 'Your account' : title}</h1>
       {message && <p role="alert" className="feedback feedback--error">{message}</p>}
-      {account === undefined && !message && <p role="status">Checking your session…</p>}
+      {sessionError && <p role="alert" className="feedback feedback--error">Could not check your session. Reload to try again.</p>}
+      {account === undefined && !sessionError && <p role="status">Checking your session…</p>}
       {account && (
         <section className="booking">
           <p>Signed in as <strong>{account.username}</strong>.</p>

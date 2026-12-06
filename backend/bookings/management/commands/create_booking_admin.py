@@ -1,5 +1,6 @@
 import os
-from getpass import getpass
+import warnings
+from getpass import GetPassWarning, getpass
 
 from django.contrib.auth import get_user_model, password_validation
 from django.contrib.auth.models import Permission
@@ -55,7 +56,13 @@ class Command(BaseCommand):
             if not password:
                 raise CommandError('Set CHEFDATE_ADMIN_PASSWORD or use the interactive prompt.')
             return password
-        password = getpass('Password: ')
-        if password != getpass('Password (again): '):
+        with warnings.catch_warnings():
+            warnings.simplefilter('error', GetPassWarning)
+            try:
+                password = getpass('Password: ')
+                confirmation = getpass('Password (again): ')
+            except GetPassWarning:
+                raise CommandError('Use a terminal that can hide password input.') from None
+        if password != confirmation:
             raise CommandError('Passwords must match.')
         return password

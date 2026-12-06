@@ -1,7 +1,8 @@
-import React, { useState, useSyncExternalStore } from 'react';
+import React, { useEffect, useState, useSyncExternalStore } from 'react';
 import { HomePage } from './HomePage.jsx';
 import { SiteHeader } from './SiteHeader.jsx';
 import { AccountPage, loginHref, signupHref } from './accounts/AccountPage.jsx';
+import { getAccount } from './accounts/accountApi.js';
 import { BookingForm } from './bookings/BookingForm.jsx';
 import { BookingStatus, bookingStatusHref } from './bookings/BookingStatus.jsx';
 import { CuisinesPage } from './cuisines/CuisinesPage.jsx';
@@ -37,6 +38,18 @@ export function App() {
   const viewingAdmin = hash === bookingAdminHref;
   const viewingBooking = !viewingHome && !browsingCuisines && !viewingStatus && !viewingAccount && !viewingAdmin;
   const [preferences, setPreferences] = useState(null);
+  const [account, setAccount] = useState(undefined);
+  const [sessionError, setSessionError] = useState(false);
+
+  useEffect(() => {
+    const controller = new AbortController();
+    getAccount(controller.signal).then((currentAccount) => {
+      if (!controller.signal.aborted) setAccount(currentAccount);
+    }).catch(() => {
+      if (!controller.signal.aborted) setSessionError(true);
+    });
+    return () => controller.abort();
+  }, []);
 
   function openCuisine(cuisine) {
     setPreferences((current) => current?.cuisine.slug === cuisine.slug ? current : { cuisine, chef: null });
@@ -54,7 +67,9 @@ export function App() {
         viewingHome={viewingHome}
         viewingBooking={viewingBooking}
         viewingStatus={viewingStatus}
-        viewingAccount={viewingAccount || viewingAdmin}
+        viewingAccount={viewingAccount}
+        viewingAdmin={viewingAdmin}
+        canManageBookings={account?.can_manage_bookings}
       />
       {viewingHome && <HomePage onBrowseCuisines={openCuisines} onBook={openBooking} />}
       <BookingForm
@@ -68,7 +83,9 @@ export function App() {
         <CuisinesPage cuisineSlug={cuisineSlug} onOpenCuisine={openCuisine} onSelectChef={selectChef} />
       )}
       {viewingStatus && <BookingStatus />}
-      {viewingAccount && <AccountPage key={hash} signingUp={hash === signupHref} />}
+      {viewingAccount && (
+        <AccountPage key={hash} signingUp={hash === signupHref} account={account} sessionError={sessionError} onAccountChange={setAccount} />
+      )}
       {viewingAdmin && <BookingAdmin />}
     </>
   );

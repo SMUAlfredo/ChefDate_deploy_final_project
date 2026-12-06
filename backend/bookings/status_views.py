@@ -11,7 +11,7 @@ from .status_access import booking_code_digest
 def status_details(bookings):
     # Select only the booking details allowed in customer status responses.
     return bookings.values(
-        'id', 'status', 'event_at', 'guest_count', 'cuisine_type', 'cancellation_reason',
+        'id', 'status', 'event_at', 'guest_count', 'cuisine_type', 'cancellation_reason', 'confirmation_message',
         preferred_chef_name=F('preferred_chef__name'),
         total_cad=F('price_snapshot__total_cad'),
     )
@@ -20,6 +20,8 @@ def status_details(bookings):
 def customer_status(details):
     if details['status'] != BookingStatus.CANCELLED or not details['cancellation_reason']:
         del details['cancellation_reason']
+    if details['status'] != BookingStatus.CONFIRMED or not details['confirmation_message']:
+        del details['confirmation_message']
     return details
 
 
