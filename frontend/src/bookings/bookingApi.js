@@ -1,4 +1,4 @@
-async function postBookingJson(path, payload, signal) {
+export async function postBookingJson(path, payload, signal) {
   const csrf = await fetch('/api/bookings/csrf/', { credentials: 'same-origin', signal });
   if (!csrf.ok) throw new Error('Could not prepare request');
 

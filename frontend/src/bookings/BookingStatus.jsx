@@ -4,7 +4,7 @@ import './bookingReview.css';
 
 export const bookingStatusHref = '#/booking-status';
 
-const statusLabels = { pending: 'Pending', confirmed: 'Confirmed' };
+const statusLabels = { pending: 'Pending', confirmed: 'Confirmed', cancelled: 'Cancelled' };
 const eventTimeFormat = new Intl.DateTimeFormat('en-CA', { dateStyle: 'medium', timeStyle: 'short' });
 
 function BookingStatusDetails({ booking }) {
@@ -13,6 +13,9 @@ function BookingStatusDetails({ booking }) {
       <h2>Booking #{booking.id}</h2>
       <dl className="booking-review-details">
         <div><dt>Status</dt><dd>{statusLabels[booking.status]}</dd></div>
+        {booking.status === 'cancelled' && booking.cancellation_reason && (
+          <div><dt>Cancellation reason</dt><dd>{booking.cancellation_reason}</dd></div>
+        )}
         <div><dt>Event date and time</dt><dd>{eventTimeFormat.format(new Date(booking.event_at))}</dd></div>
         <div><dt>Guests</dt><dd>{booking.guest_count}</dd></div>
         <div><dt>Cuisine</dt><dd>{booking.cuisine_type}</dd></div>

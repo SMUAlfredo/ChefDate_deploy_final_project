@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { bookingAdminHref } from '../staff/bookingAdminApi.js';
 import { bookingStatusHref } from '../bookings/BookingStatus.jsx';
 import { getAccount, submitAccount } from './accountApi.js';
 
@@ -6,6 +7,7 @@ export const loginHref = '#/login';
 export const signupHref = '#/signup';
 
 function AccountField({ name, label, type = 'text', autoComplete, errors, maxLength }) {
+  const [visible, setVisible] = useState(false);
   const errorId = errors?.length ? name + '-error' : undefined;
   return (
     <div>
@@ -13,13 +15,20 @@ function AccountField({ name, label, type = 'text', autoComplete, errors, maxLen
       <input
         id={name}
         name={name}
-        type={type}
+        type={type === 'password' && visible ? 'text' : type}
         autoComplete={autoComplete}
         maxLength={maxLength}
         required
+        spellCheck={type === 'password' ? false : undefined}
+        autoCapitalize={type === 'password' ? 'none' : undefined}
         aria-invalid={errorId ? true : undefined}
         aria-describedby={errorId}
       />
+      {type === 'password' && (
+        <button type="button" aria-controls={name} onClick={() => setVisible(!visible)}>
+          {visible ? 'Hide' : 'Show'} {label.toLowerCase()}
+        </button>
+      )}
       {errorId && <p id={errorId} className="field-error">{errors.join(' ')}</p>}
     </div>
   );
@@ -89,6 +98,7 @@ export function AccountPage({ signingUp }) {
         <section className="booking">
           <p>Signed in as <strong>{account.username}</strong>.</p>
           <p><a href={bookingStatusHref}>View your bookings</a></p>
+          {account.can_manage_bookings && <p><a href={bookingAdminHref}>Booking administration</a></p>}
           <button type="button" disabled={busy} onClick={signOut}>Sign out</button>
         </section>
       )}

@@ -9,6 +9,8 @@ from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_protect
 from django.views.decorators.http import require_GET, require_POST
 
+from bookings.staff_access import can_manage_bookings
+
 from .forms import CustomerRegistrationForm
 
 ATTEMPT_LIMIT = 15
@@ -16,7 +18,10 @@ ATTEMPT_WINDOW_SECONDS = 300
 
 
 def session_data(user):
-    return {'username': user.get_username()}
+    data = {'username': user.get_username()}
+    if can_manage_bookings(user):
+        data['can_manage_bookings'] = True
+    return data
 
 
 def too_many_attempts(request, action):

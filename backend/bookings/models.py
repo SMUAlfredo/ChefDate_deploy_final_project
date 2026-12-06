@@ -7,6 +7,7 @@ class BookingStatus(models.TextChoices):
     # Defines the reservation states stored by Django and shown to customers.
     PENDING = 'pending', 'Pending'
     CONFIRMED = 'confirmed', 'Confirmed'
+    CANCELLED = 'cancelled', 'Cancelled'
 
 
 class Booking(models.Model):
@@ -41,6 +42,7 @@ class Booking(models.Model):
         choices=BookingStatus.choices,
         default=BookingStatus.PENDING,
     )
+    cancellation_reason = models.CharField(max_length=250, blank=True, editable=False)
 
     class Meta:
         # Enforces the minimum guest count and valid booking statuses in the database.

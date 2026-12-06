@@ -2,6 +2,14 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-12-06 - US-06 booking administration and US-10 redeploy preparation
+
+- Added password visibility controls for sign-in and both signup password fields in `frontend/src/accounts/AccountPage.jsx`. Connected the authenticated account and React router to `frontend/src/staff/`.
+- Added booking administrator provisioning, permission checks, and a CSRF-protected Pending queue and bulk decisions in `backend/bookings/`. Migration `0006_booking_cancellation` stores cancellations and optional customer-facing reasons. Account and private-code status display those decisions through `status_views.py` and `BookingStatus.jsx`.
+- Brought the team's production settings, locked Gunicorn and WhiteNoise dependencies, Render blueprint and Netlify API proxy onto the release. Documented migration, provisioning, and release checks in `DEPLOYMENT.md`. Created a local booking administrator in the isolated demo SQLite database.
+- Passed all 64 Django tests on in-memory SQLite, migration consistency, locked npm install, Vite build, Netlify proxy generation, static collection, and a 375 px Edge smoke test with synthetic bookings. Local production-settings checks passed for HTTPS redirect, allowed hosts, secure CSRF cookies, and trusted and untrusted origins. Django's deployment check reported two existing host-scoped HSTS warnings for subdomains and preload.
+- Hosted work remains to apply the migration and provision the booking administrator on the verified Neon demo branch, redeploy Render and Netlify, and test the hosted HTTPS and session flow.
+
 ## 2026-12-01 - Share booking form error formatting
 
 - Moved the existing form error formatting from backend/bookings/forms.py to backend/bookings/json_request.py, and reused it in views.py and quote_views.py.

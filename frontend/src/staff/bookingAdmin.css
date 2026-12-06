@@ -1,0 +1,28 @@
+.staff-bookings__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .5rem;
+  margin-block: .5rem 1rem;
+}
+
+.staff-bookings__option {
+  display: flex;
+  align-items: flex-start;
+  gap: .65rem;
+  padding: .65rem 0;
+}
+
+.staff-bookings__option input {
+  width: auto;
+  flex: none;
+}
+
+.staff-bookings__list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.staff-bookings__list li {
+  border-top: 1px solid #d6e2dc;
+}

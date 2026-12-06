@@ -5,6 +5,8 @@ import { AccountPage, loginHref, signupHref } from './accounts/AccountPage.jsx';
 import { BookingForm } from './bookings/BookingForm.jsx';
 import { BookingStatus, bookingStatusHref } from './bookings/BookingStatus.jsx';
 import { CuisinesPage } from './cuisines/CuisinesPage.jsx';
+import { BookingAdmin } from './staff/BookingAdmin.jsx';
+import { bookingAdminHref } from './staff/bookingAdminApi.js';
 
 const cuisinesHash = '#/cuisines';
 
@@ -32,6 +34,8 @@ export function App() {
   const viewingHome = hash === '' || hash === '#/';
   const viewingStatus = hash === bookingStatusHref;
   const viewingAccount = hash === loginHref || hash === signupHref;
+  const viewingAdmin = hash === bookingAdminHref;
+  const viewingBooking = !viewingHome && !browsingCuisines && !viewingStatus && !viewingAccount && !viewingAdmin;
   const [preferences, setPreferences] = useState(null);
 
   function openCuisine(cuisine) {
@@ -48,13 +52,13 @@ export function App() {
     <>
       <SiteHeader
         viewingHome={viewingHome}
-        viewingBooking={!viewingHome && !browsingCuisines && !viewingStatus && !viewingAccount}
+        viewingBooking={viewingBooking}
         viewingStatus={viewingStatus}
-        viewingAccount={viewingAccount}
+        viewingAccount={viewingAccount || viewingAdmin}
       />
       {viewingHome && <HomePage onBrowseCuisines={openCuisines} onBook={openBooking} />}
       <BookingForm
-        hidden={viewingHome || browsingCuisines || viewingStatus || viewingAccount}
+        hidden={!viewingBooking}
         preferredCuisine={preferences?.cuisine.name ?? ''}
         preferredChef={preferences?.chef}
         onBrowseCuisines={openCuisines}
@@ -65,6 +69,7 @@ export function App() {
       )}
       {viewingStatus && <BookingStatus />}
       {viewingAccount && <AccountPage key={hash} signingUp={hash === signupHref} />}
+      {viewingAdmin && <BookingAdmin />}
     </>
   );
 }
