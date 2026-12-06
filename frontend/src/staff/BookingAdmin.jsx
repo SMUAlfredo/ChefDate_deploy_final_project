@@ -7,6 +7,7 @@ import './bookingAdmin.css';
 const eventTime = new Intl.DateTimeFormat('en-CA', {
   dateStyle: 'medium', timeStyle: 'short', timeZone: 'America/Halifax',
 });
+const pendingRefreshInterval = 5000;
 
 export function BookingAdmin() {
   const heading = useRef(null);
@@ -18,6 +19,7 @@ export function BookingAdmin() {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const [error, setError] = useState('');
+  const [refreshFailed, setRefreshFailed] = useState(false);
   const bookings = result.bookings ?? [];
   const allSelected = bookings.length > 0 && selected.length === bookings.length;
 
@@ -34,6 +36,35 @@ export function BookingAdmin() {
   useEffect(() => {
     if (selectAll.current) selectAll.current.indeterminate = selected.length > 0 && !allSelected;
   }, [selected, allSelected]);
+
+  useEffect(() => {
+    if (result.type !== 'ready' || busy || decisionStatus) return;
+    const controller = new AbortController();
+    let refreshing = false;
+
+    async function refreshPending() {
+      if (refreshing || document.hidden) return;
+      refreshing = true;
+      try {
+        const next = await loadPendingBookings(controller.signal);
+        if (controller.signal.aborted) return;
+        const available = new Set(next.bookings?.map((booking) => booking.id));
+        setSelected((current) => current.filter((id) => available.has(id)));
+        setResult(next);
+        setRefreshFailed(false);
+      } catch {
+        if (!controller.signal.aborted) setRefreshFailed(true);
+      } finally {
+        refreshing = false;
+      }
+    }
+
+    const interval = window.setInterval(refreshPending, pendingRefreshInterval);
+    return () => {
+      window.clearInterval(interval);
+      controller.abort();
+    };
+  }, [result.type, busy, decisionStatus]);
 
   function toggleBooking(id, checked) {
     setSelected((previous) => checked ? [...previous, id] : previous.filter((item) => item !== id));
@@ -86,6 +117,7 @@ export function BookingAdmin() {
       {result.type === 'ready' && (
         <section className="booking">
           <h2>Pending bookings</h2>
+          {refreshFailed && <p role="status">Could not refresh the list. Retrying automatically.</p>}
           {bookings.length === 0 ? <p>No pending bookings.</p> : (
             <fieldset disabled={busy} className="staff-bookings">
               <legend className="staff-bookings__legend">Select bookings</legend>

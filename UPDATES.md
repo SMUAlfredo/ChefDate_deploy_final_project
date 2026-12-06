@@ -2,6 +2,12 @@
 
 Entries are listed newest first. Each entry summarizes the change, the relevant files, the checks performed, and any remaining work.
 
+## 2026-12-06 - US-06 refresh pending bookings during the demo
+
+- Updated `frontend/src/staff/BookingAdmin.jsx` to fetch pending bookings every five seconds while Admin is visible. The list preserves the existing selection and pauses while a booking decision is being prepared or submitted.
+- Passed the locked npm install, Vite build, and an Edge check on local SQLite. A separate guest checkout appeared without reloading, kept the administrator's existing selection, and showed the confirmation to the guest after the administrator accepted it.
+- Updated `DEPLOYMENT.md` to include the same two-session check on the public site after release.
+
 ## 2026-12-06 - US-06 and US-10 release verification
 
 - Completed the staff detail response and UI with the stored pricing breakdown and simulated payment result. Fixed the relation alias used to read the payment outcome. Booking details stay limited to authorized staff and use non-cacheable responses.
