@@ -1,6 +1,6 @@
 # Contributing to ChefDate
 
-These instructions use PowerShell on Windows. You need Git, access to the private ChefDate repository, and a Neon development branch for PostgreSQL work. Follow [SECURITY_RULES.md](SECURITY_RULES.md) and read [UPDATES.md](UPDATES.md) for recent changes. The [README](README.md) also covers a local SQLite setup.
+These instructions use PowerShell on Windows. You need Git, access to the private ChefDate repository, and a Neon development branch for PostgreSQL work. Read [UPDATES.md](UPDATES.md) for recent changes. The [README](README.md) also covers a local SQLite setup.
 
 ## 1. Clone and open the project
 
@@ -96,7 +96,7 @@ npm.cmd run dev
 
 Open the [booking form](http://127.0.0.1:5173/) and the [catalog through Vite](http://127.0.0.1:5173/api/catalog/). Check that the expected cuisines and chefs are available. If Django is already managed separately on port 8000, use `npm.cmd run dev:frontend`. Stop the combined command with Ctrl+C.
 
-For a booking write, use synthetic details on an isolated or explicitly authorized development database. Confirm the form returns a booking ID and status Pending. If your role includes booking review, check the same ID in [Django Admin](http://127.0.0.1:8000/admin/) with your assigned staff account. Report the repository branch, the development environment, and the checks you ran to confirm your setup for REQ-07. Share status and counts without credentials or contact details.
+For a booking write, use synthetic details on an isolated or explicitly authorized development database. Confirm the form returns a booking ID and status Pending. If your role includes booking review, check the same ID in [Django Admin](http://127.0.0.1:8000/admin/) with your assigned staff account.
 
 ## 6. Open your first pull request
 

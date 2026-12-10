@@ -89,9 +89,5 @@ uv run python manage.py showmigrations
 
 ## Change history
 
-See [UPDATES.md](UPDATES.md) for changes, verification results, and pending work.
-
-## Security
-
-Follow [SECURITY_RULES.md](SECURITY_RULES.md) when working on ChefDate.
+See [UPDATES.md](UPDATES.md) for changes and verification results.
 <!-- VA -->
